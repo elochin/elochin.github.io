@@ -96,8 +96,8 @@ bridge fdb show br br-sw</code></pre>
 # Terminal 1 : observer sur s1
 sudo ip netns exec s1 tcpdump -i eth0 -nn icmp
 
-# Terminal 2 : pinger la destination en boucle (192.0.2.1)
-sudo ip netns exec s1 ping -c 1 192.0.2.1</code></pre>
+# Terminal 2 : pinger la destination en boucle (192.0.2.1) depuis h1
+sudo ip netns exec h1 ping -c 1 192.0.2.1</code></pre>
     Comptez combien de fois le même paquet passe sur <code>s1:eth0</code>, observez le champ <code>ttl</code> à chaque passage, et repérez le message final <code>ICMP time exceeded in-transit</code>.
   </div>
 

@@ -27,7 +27,8 @@ for br in br1 br2 br3; do
 done
 
 attach_to_bridge() {
-  local ns="$1" br="$2" ifname="$3" host_end="${ns}-${ifname}" br_end="b-${ns}-${ifname}"
+  local ns="$1" br="$2" ifname="$3"
+  local host_end="${ns}-${ifname}" br_end="b-${ns}-${ifname}"
   ip link add "$host_end" type veth peer name "$br_end"
   ip link set "$host_end" netns "$ns"
   ip -n "$ns" link set "$host_end" name "$ifname"

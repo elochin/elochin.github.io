@@ -42,8 +42,9 @@ ip -n srv link set eth0 up
 
 ip netns exec nat sysctl -qw net.ipv4.ip_forward=1
 ip -n client route add default via 192.168.1.1
-# Note : srv ne connaît PAS de route vers 192.168.1.0/24 (comme sur Internet !)
+# Note : srv ne connaît PAS de route vers 192.168.1.0/24 (comme sur Internet, les RFC 1918 ne sont pas routables !)
 ip -n srv route add default via 203.0.113.1
+ip -n srv route add blackhole 192.168.0.0/16
 
 echo "Topologie NAT prête (sans NAT activé)."
 echo "1. Vérifiez que le ping client -> srv échoue (pas de route retour vers 192.168.1.0/24)."
