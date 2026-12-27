@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture réseaux &amp; Couche IP — Édition révisée</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <h1>Architecture réseaux &amp; Couche IP <span class="badge new">Édition 2026</span></h1>
+    <div class="license-bar">
+      <img src="assets/img/cc-by-sa.png" alt="CC BY-SA" width="88" height="31">
+      <span>Contenu sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons BY-SA 4.0 International</a> — version révisée de <code>lectures.html</code> (originaux non modifiés).</span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <strong class="label">Sources et crédits</strong>
+    Ce cours réunit des supports originaux d'Emmanuel Lochin, initialement développés entre 2015 et 2020 à l'ISAE-SUPAERO et des extraits adaptés/traduits de :
+    <ul>
+      <li><a href="https://www.inf.usi.ch/carzaniga/edu/material/index.html#ntw">Antonio Carzaniga</a> (Université de Lugano)</li>
+      <li><a href="http://intronetworks.cs.luc.edu/">Peter L. Dordal</a> (Loyola University Chicago)</li>
+      <li><a href="https://github.com/obonaventure/cnp3">Olivier Bonaventure</a> (UCLouvain)</li>
+    </ul>
+  </div>
+
+  <p>
+    Ce parcours propose une progression directe vers la <strong>couche réseau IP (IPv4 &amp; IPv6)</strong>, de l'observation des outils courants jusqu'au routage, à l'ARP, au NAT et à la congestion.
+    Les travaux pratiques fonctionnent désormais sans machine virtuelle ni CORE grâce aux <strong>Linux network namespaces</strong> (<code>ip netns</code>), reproductibles via des scripts shell fournis dans <code>assets/scripts/</code>.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>1. Introduction &amp; environnement</h3>
+      <ul>
+        <li><a href="01-intro/01-presentation.html">Définitions et modèle en couches</a></li>
+        <li><a href="01-intro/02-environnement-netns.html">Environnement de TP : Linux <code>ip netns</code></a> <span class="badge new">Nouveau</span></li>
+        <li><a href="01-intro/03-running-example.html">Exemple compagnon (<em>running example</em>)</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>2. Outils réseau essentiels</h3>
+      <ul>
+        <li><a href="02-outils/01-diagnostic.html"><code>ping</code>, <code>traceroute</code>, <code>ip</code> et <code>ss</code></a></li>
+        <li><a href="02-outils/02-dns-http.html"><code>dig</code>, <code>host</code>, <code>nslookup</code> et <code>curl</code></a></li>
+        <li><a href="02-outils/03-sniffers.html">Capture : <code>tcpdump</code>, <code>tshark</code>, Wireshark</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>3. Premiers pas DNS &amp; HTTP</h3>
+      <ul>
+        <li><a href="03-dns-http/01-resolution-noms.html">Résolution de noms, DNS et <code>/etc/hosts</code></a></li>
+        <li><a href="03-dns-http/02-http-netcat.html">Manipuler HTTP (et SMTP) avec <code>nc</code></a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>4. Protocoles, services &amp; couches</h3>
+      <ul>
+        <li><a href="04-modeles/01-protocole-service.html">Protocole et service (synthèse)</a></li>
+        <li><a href="04-modeles/02-modeles-encapsulation.html">Modèles TCP/IP, OSI et encapsulation</a></li>
+        <li><a href="04-modeles/03-lab-mode-et-capture.html">TP : modes connecté/non connecté &amp; capture</a> <span class="badge lab">TP</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>5. Paquets et en-têtes</h3>
+      <ul>
+        <li><a href="05-paquets/01-paquets-et-delais.html">Pourquoi des paquets ? Délais et files d'attente</a></li>
+        <li><a href="05-paquets/02-entetes.html">En-têtes Ethernet, IPv4, IPv6, UDP, TCP</a></li>
+        <li><a href="05-paquets/03-lab-decodage.html">TP : décoder une capture hexadécimale</a> <span class="badge lab">TP</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>6. La couche réseau IP</h3>
+      <ul>
+        <li><a href="06-couche-ip/01-adressage-ipv4.html">Adressage IPv4, CIDR et masque réseau</a></li>
+        <li><a href="06-couche-ip/02-transfert-et-topologie.html">Transfert de datagrammes, topologies et TTL</a></li>
+        <li><a href="06-couche-ip/03-arp-et-fragmentation.html">ARP, passerelle par défaut et fragmentation</a></li>
+        <li><a href="06-couche-ip/04-lab-adressage-arp-routage.html">TP : adressage, IP secondaires, Hub/Switch, TTL</a> <span class="badge lab">TP</span></li>
+        <li><a href="06-couche-ip/05-firewall-nat.html">Pare-feu (<em>firewall</em>) et NAT / NAPT</a></li>
+        <li><a href="06-couche-ip/06-lab-nat.html">TP : mise en œuvre NAT (<code>nftables</code> / <code>iptables</code>)</a> <span class="badge lab">TP</span></li>
+        <li><a href="06-couche-ip/nat-wireshark.html">TP : analyse de traces Wireshark NAT</a> <span class="badge lab">TP</span></li>
+        <li><a href="06-couche-ip/07-ipv4-vers-ipv6.html">Épuisement d'IPv4 et transition IPv6</a> <span class="badge new">2026</span></li>
+        <li><a href="06-couche-ip/08-lab-congestion.html">TP : expérimenter la congestion (<code>tc</code> + <code>iperf3</code>)</a> <span class="badge lab">TP</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Ressources et scripts de TP (<code>assets/scripts/</code>)</h2>
+  <table>
+    <thead>
+      <tr><th>Script</th><th>Topologie créée</th><th>TP associé</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="assets/scripts/setup_running_example.sh"><code>setup_running_example.sh</code></a></td><td><code>h1 — r1 — r2 — h2</code> (IPv4/IPv6 + débits/délais)</td><td>Diagnostic, capture, HTTP, <code>tsock</code></td></tr>
+      <tr><td><a href="assets/scripts/setup_adressage.sh"><code>setup_adressage.sh</code></a></td><td>3 LAN (<code>br1..br3</code>), 2 routeurs, 6 hôtes nus</td><td>Plan d'adressage et routes statiques</td></tr>
+      <tr><td><a href="assets/scripts/setup_hub_switch.sh"><code>setup_hub_switch.sh</code></a></td><td><code>br-hub</code> (<code>ageing_time 0</code>) vs <code>br-sw</code></td><td>ARP et apprentissage MAC</td></tr>
+      <tr><td><a href="assets/scripts/setup_loop_ttl.sh"><code>setup_loop_ttl.sh</code></a></td><td>Anneau <code>s1-s2-s4-s3</code> avec boucle statique</td><td>Boucle de routage et TTL</td></tr>
+      <tr><td><a href="assets/scripts/setup_nat.sh"><code>setup_nat.sh</code></a></td><td><code>client (privé) — nat — srv (public)</code></td><td>NAT / masquerading</td></tr>
+      <tr><td><a href="assets/scripts/setup_congestion.sh"><code>setup_congestion.sh</code></a></td><td><code>n2, n3 — r1 (1 Mbit/s) — n4</code></td><td>Congestion et pertes UDP</td></tr>
+      <tr><td><a href="assets/scripts/cleanup_netns.sh"><code>cleanup_netns.sh</code></a></td><td>Supprime tous les namespaces et bridges de TP</td><td>Nettoyage</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

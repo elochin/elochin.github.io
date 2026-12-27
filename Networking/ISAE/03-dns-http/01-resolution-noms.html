@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résolution des noms, DNS et /etc/hosts</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>DNS &amp; HTTP</div>
+    <div><a href="../02-outils/03-sniffers.html">← Sniffers</a><span class="sep">|</span><a href="02-http-netcat.html">HTTP avec <code>nc</code> →</a></div>
+  </nav>
+
+  <h1>Résolution des noms, DNS et <code>/etc/hosts</code></h1>
+
+  <figure>
+    <img src="../assets/img/nameresolve.svg" alt="Anatomie d'une URL et hiérarchie DNS">
+    <figcaption>Distinction entre URL (ressource complète), FQDN (nom complet de machine) et résolution hiérarchique DNS.</figcaption>
+  </figure>
+
+  <h2>1. URL, FQDN et adresses IP</h2>
+  <p>
+    Une <strong>URL</strong> (<em>Uniform Resource Locator</em>) désigne une ressource web complète, par exemple <code>https://www.isae-supaero.fr/fr/index.html</code> (si le chemin est omis, le serveur renvoie par convention la ressource par défaut).
+    La partie <code>www.isae-supaero.fr</code> est un <strong>FQDN</strong> (<em>Fully Qualified Domain Name</em>) qui identifie une machine : <code>www</code> est le nom d'hôte, <code>isae-supaero.fr</code> le domaine.
+  </p>
+  <p>
+    Les adresses IPv4 (32 bits) et surtout IPv6 (128 bits) étant difficiles à mémoriser, le système <strong>DNS</strong> (<em>Domain Name System</em>) assure la correspondance entre noms de domaine et adresses IP (<code>A</code> pour IPv4, <code>AAAA</code> pour IPv6).
+    Ce découplage permet de changer l'adresse IP d'un service sans modifier son nom, et d'héberger plusieurs domaines sur une même adresse IP (<em>virtual hosting</em>).
+  </p>
+
+  <h2>2. Une hiérarchie distribuée avec cache</h2>
+  <p>
+    Le DNS forme un arbre totalement indépendant de la hiérarchie d'adressage IP.
+    Tout FQDN se termine implicitement par un point représentant la <strong>zone racine</strong> :
+    <code>www.isae-supaero.fr.</code> → serveur racine <code>.</code> → serveur du domaine de premier niveau <code>fr.</code> → serveur faisant autorité pour <code>isae-supaero.fr.</code>.
+    Pour éviter d'interroger toute la hiérarchie à chaque requête, les réponses sont mises en cache pendant une durée appelée <strong>TTL</strong> (en secondes).
+  </p>
+
+  <p>
+    Pour une présentation courte : <a href="https://www.youtube.com/watch?v=vd3dH90tdhk">Vint Cerf explains... Who runs the Internet's address book?</a>
+  </p>
+
+  <h2>3. Résolution locale statique : <code>/etc/hosts</code></h2>
+  <p>
+    Avant même d'interroger un serveur DNS, le système consulte en général le fichier local <code>/etc/hosts</code> (voir <code>man hosts</code> et <code>/etc/nsswitch.conf</code>).
+    Chaque ligne associe une adresse IP à un ou plusieurs noms :
+  </p>
+  <pre><code>127.0.0.1   localhost
+::1         localhost ip6-localhost ip6-loopback
+
+# Exemple pour un petit réseau isolé
+10.0.0.10   client
+10.0.2.10   serveur</code></pre>
+  <p>
+    C'est l'ancêtre du DNS : aux débuts d'Internet, un fichier unique était redistribué manuellement entre machines.
+    Il reste aujourd'hui utile pour le débogage local, les réseaux isolés et les tests.
+  </p>
+
+  <div class="callout lab">
+    <strong class="label">Test avec <code>ip netns</code> (sans modifier le <code>/etc/hosts</code> de l'hôte)</strong>
+    <code>ip netns</code> permet de donner un fichier <code>hosts</code> propre à un namespace en le plaçant dans <code>/etc/netns/&lt;nom&gt;/hosts</code> :
+    <pre><code>sudo mkdir -p /etc/netns/h1
+echo "10.0.2.10 serveur" | sudo tee /etc/netns/h1/hosts
+sudo ip netns exec h1 ping -c 2 serveur
+# Pour nettoyer ensuite :
+sudo rm -rf /etc/netns/h1</code></pre>
+  </div>
+
+  <footer class="page-nav">
+    <a href="../02-outils/03-sniffers.html">← Sniffers</a>
+    <a href="02-http-netcat.html">HTTP avec <code>nc</code> →</a>
+  </footer>
+</body>
+</html>

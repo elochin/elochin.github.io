@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manipuler HTTP (et SMTP) avec netcat</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>DNS &amp; HTTP</div>
+    <div><a href="01-resolution-noms.html">← Résolution des noms</a><span class="sep">|</span><a href="../04-modeles/01-protocole-service.html">Protocole et service →</a></div>
+  </nav>
+
+  <h1>Manipuler HTTP avec <code>netcat</code> (<code>nc</code>)</h1>
+
+  <h2>1. Les RFC de l'IETF</h2>
+  <p>
+    Les protocoles d'Internet sont spécifiés dans des documents numérotés appelés <strong>RFC</strong> (<em>Request For Comments</em>), publiés par l'<a href="https://www.ietf.org">IETF</a>.
+    Toute spécification n'est pas un standard : seules certaines RFC atteignent le statut d'<em>Internet Standard</em>.
+    Pour HTTP, référez-vous aux spécifications actuelles :
+    <a href="https://www.rfc-editor.org/info/rfc9110">RFC 9110</a> (sémantique : méthodes <code>GET</code>, <code>POST</code>, codes de statut) et
+    <a href="https://www.rfc-editor.org/info/rfc9112">RFC 9112</a> (syntaxe HTTP/1.1).
+  </p>
+
+  <h2>2. Ports et fichier <code>/etc/services</code></h2>
+  <p>
+    Sur une même machine, plusieurs services réseau coexistent.
+    Un <strong>numéro de port</strong> (16 bits) identifie le service visé : port <code>80</code> pour HTTP, <code>443</code> pour HTTPS, <code>25</code> pour SMTP, <code>22</code> pour SSH, <code>53</code> pour DNS.
+    La correspondance usuelle nom ↔ numéro de port est listée dans <code>/etc/services</code>.
+  </p>
+
+  <h2>3. Requête HTTP/1.1 manuelle avec <code>nc</code></h2>
+  <p>
+    <code>netcat</code> (<code>nc</code>) ouvre une connexion TCP ou UDP brute et transmet directement ce que vous saisissez.
+    Utilisez-le sur le <em>running example</em> avec un mini serveur web Python sur <code>h2</code> (évite les redirections HTTPS et le blocage de pare-feu) :
+  </p>
+  <pre><code># Terminal 1 (sur h2) : mini serveur HTTP local sur le port 80
+sudo ip netns exec h2 python3 -m http.server 80
+
+# Terminal 2 (sur h1) : connexion TCP brute et requête HTTP/1.1
+sudo ip netns exec h1 nc -v 10.0.2.10 80
+GET / HTTP/1.1
+Host: 10.0.2.10
+Connection: close
+                    &lt;-- appuyer une seconde fois sur Entrée (ligne vide)</code></pre>
+  <p>
+    La connexion établie par <code>nc</code> exécute le <em>three-way handshake</em> TCP (SYN, SYN-ACK, ACK).
+    Le serveur renvoie des en-têtes HTTP suivis du code HTML brut : un navigateur n'est qu'un client qui automatise cette requête et met en forme la réponse.
+    Sur Internet public, la quasi-totalité des sites imposent désormais <strong>HTTPS</strong> (HTTP chiffré par TLS sur le port 443) : pour tester un site HTTPS en ligne de commande, utilisez <code>curl -v</code> ou <code>openssl s_client -connect exemple.com:443</code>.
+  </p>
+
+  <h2>4. Même principe pour SMTP (courriel)</h2>
+  <p>
+    Un serveur de messagerie parle un protocole texte similaire : <strong>SMTP</strong> (<a href="https://www.rfc-editor.org/info/rfc5321">RFC 5321</a>, qui remplace l'historique RFC 821), sur le port 25 (relais) ou 587 (soumission authentifiée).
+    Les serveurs modernes exigent généralement TLS (<code>STARTTLS</code>) et une authentification pour empêcher l'usurpation et le spam.
+  </p>
+
+  <div class="callout danger">
+    <strong class="label">Rappel légal et charte SI</strong>
+    Ne testez jamais l'envoi manuel SMTP ou la forge d'adresses expéditeur sur un serveur réel de production sans autorisation : l'usurpation d'identité est sanctionnée pénalement (Code pénal) et par la charte informatique de l'établissement.
+    Les journaux serveurs et en-têtes <code>Received:</code> permettent toujours de tracer la source réseau d'un message.
+  </div>
+
+  <footer class="page-nav">
+    <a href="01-resolution-noms.html">← Résolution des noms</a>
+    <a href="../04-modeles/01-protocole-service.html">Protocole et service →</a>
+  </footer>
+</body>
+</html>

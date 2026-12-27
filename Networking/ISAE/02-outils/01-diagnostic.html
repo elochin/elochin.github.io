@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outils de diagnostic : ping, traceroute, ip, ss</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Outils réseau</div>
+    <div><a href="../01-intro/03-running-example.html">← Exemple compagnon</a><span class="sep">|</span><a href="02-dns-http.html">DNS et curl →</a></div>
+  </nav>
+
+  <h1>Outils de diagnostic : <code>ping</code>, <code>traceroute</code>, <code>ip</code> et <code>ss</code></h1>
+
+  <h2>1. Commandes modernes Linux (<code>iproute2</code>) vs historiques</h2>
+  <p>
+    Sur les distributions Linux actuelles, les outils historiques (<code>ifconfig</code>, <code>route</code>, <code>netstat</code>, <code>arp</code>) sont dépréciés au profit de la suite <code>iproute2</code> (<code>ip</code>, <code>ss</code>). Ils restent toutefois présents sur macOS ou certains anciens systèmes.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Action</th><th>Linux moderne (recommandé)</th><th>Historique / macOS</th><th>Windows</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Afficher adresses IP &amp; MAC</td><td><code>ip addr show</code> (ou <code>ip -br addr</code>)</td><td><code>ifconfig</code></td><td><code>ipconfig /all</code></td></tr>
+      <tr><td>Afficher la table de routage</td><td><code>ip route show</code> (<code>ip -6 route</code>)</td><td><code>route -n</code> / <code>netstat -rn</code></td><td><code>route print</code></td></tr>
+      <tr><td>Afficher le cache ARP / NDP</td><td><code>ip neigh show</code></td><td><code>arp -a</code></td><td><code>arp -a</code></td></tr>
+      <tr><td>Lister sockets TCP/UDP actives</td><td><code>ss -tuna</code></td><td><code>netstat -tuna</code></td><td><code>netstat -ano</code></td></tr>
+    </tbody>
+  </table>
+
+  <pre><code>$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             10.0.0.10/24 2001:db8:0::10/64
+
+$ ip route show
+default via 10.0.0.1 dev eth0
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.10</code></pre>
+  <p>
+    La route <code>default</code> (notation <code>0.0.0.0/0</code>) désigne la <strong>passerelle par défaut</strong> vers laquelle part tout paquet destiné à un réseau extérieur.
+  </p>
+
+  <h2>2. La commande <code>ping</code> (ICMP)</h2>
+  <p>
+    <code>ping</code> vérifie l'accessibilité d'un hôte et mesure le temps aller-retour (RTT), les pertes et le champ <strong>TTL</strong> (<em>Time To Live</em>).
+    Il s'appuie sur le protocole <strong>ICMP</strong> (<a href="https://www.rfc-editor.org/info/rfc792">RFC 792</a> pour IPv4, <a href="https://www.rfc-editor.org/info/rfc4443">RFC 4443</a> pour ICMPv6), directement encapsulé au niveau réseau.
+  </p>
+
+  <pre><code>$ sudo ip netns exec h1 ping -c 3 10.0.2.10
+PING 10.0.2.10 (10.0.2.10) 56(84) bytes of data.
+64 bytes from 10.0.2.10: icmp_seq=1 ttl=62 time=52.5 ms
+64 bytes from 10.0.2.10: icmp_seq=2 ttl=62 time=52.3 ms
+64 bytes from 10.0.2.10: icmp_seq=3 ttl=62 time=52.2 ms</code></pre>
+
+  <div class="callout">
+    <strong class="label">Un ping qui échoue ne signifie pas que la machine est éteinte</strong>
+    De nombreux pare-feux (dont ceux de campus et d'entreprises) filtrent les messages ICMP Echo Request / Reply pour limiter la reconnaissance de la topologie, alors que HTTP/HTTPS (ports 80/443) reste parfaitement accessible.
+    Inversement, un serveur peut répondre en IPv6 (<code>ping -6</code>) et pas en IPv4.
+  </div>
+
+  <div class="callout lab">
+    <strong class="label">À tester sur le <em>running example</em></strong>
+    <ul>
+      <li>Lancez <code>ping -c 4</code> de <code>h1</code> vers <code>r1</code>, <code>r2</code> puis <code>h2</code> : observez la baisse du champ <code>ttl</code> (de 64 à 63, 62…).</li>
+      <li>Testez les options <code>-s</code> (taille des données ICMP, ex. <code>-s 1400</code>) et <code>-i</code> (intervalle en secondes).</li>
+    </ul>
+  </div>
+
+  <h2>3. La commande <code>traceroute</code></h2>
+  <p>
+    <code>traceroute</code> affiche les routeurs traversés jusqu'à la destination en envoyant des paquets dont le TTL augmente progressivement (1, 2, 3…).
+    Chaque routeur qui ramène le TTL à 0 détruit le paquet et renvoie un message <strong>ICMP Time Exceeded</strong> (type 11), révélant son adresse IP.
+  </p>
+
+  <ul>
+    <li><strong>Sous Linux</strong>, <code>traceroute</code> envoie par défaut des datagrammes <strong>UDP</strong> (ports 33434+) ; l'option <code>-I</code> force l'utilisation d'ICMP Echo Request, et <code>-T</code> utilise TCP.</li>
+    <li><strong>Sous Windows</strong>, <code>tracert</code> envoie des requêtes ICMP Echo Request.</li>
+    <li>Les astérisques <code>* * *</code> indiquent qu'un routeur ne répond pas (ou limite le débit) aux messages ICMP.</li>
+    <li>L'option <code>-n</code> désactive la résolution DNS inverse pour un affichage immédiat (indispensable en lab isolé).</li>
+  </ul>
+
+  <pre><code>$ sudo ip netns exec h1 traceroute -n 10.0.2.10
+traceroute to 10.0.2.10 (10.0.2.10), 30 hops max, 60 byte packets
+ 1  10.0.0.1  40.2 ms  40.1 ms  40.1 ms
+ 2  10.0.1.2  50.3 ms  50.2 ms  50.2 ms
+ 3  10.0.2.10 52.4 ms  52.3 ms  52.3 ms</code></pre>
+  <p>
+    En lab <code>ip netns</code>, le script <code>setup_running_example.sh</code> désactive déjà la limitation ICMP sur les routeurs (<code>sysctl -w net.ipv4.icmp_ratelimit=0</code>).
+  </p>
+
+  <footer class="page-nav">
+    <a href="../01-intro/03-running-example.html">← Exemple compagnon</a>
+    <a href="02-dns-http.html">DNS et <code>curl</code> →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# TP Boucle de routage et TTL : s1 - s2 - s4 - s3 - s1 avec boucle volontaire vers 192.0.2.1
+# Usage : sudo bash setup_loop_ttl.sh
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+  echo "Exécuter en root (sudo)." >&2
+  exit 1
+fi
+
+for ns in s1 s2 s3 s4; do
+  ip netns del "$ns" 2>/dev/null || true
+  ip netns add "$ns"
+  ip -n "$ns" link set lo up
+  ip netns exec "$ns" sysctl -qw net.ipv4.ip_forward=1
+  ip netns exec "$ns" sysctl -qw net.ipv4.icmp_ratelimit=0
+done
+
+link_pair() {
+  local a="$1" ia="$2" ip_a="$3" b="$4" ib="$5" ip_b="$6"
+  ip link add "${a}-${b}" type veth peer name "${b}-${a}"
+  ip link set "${a}-${b}" netns "$a"
+  ip link set "${b}-${a}" netns "$b"
+  ip -n "$a" link set "${a}-${b}" name "$ia"
+  ip -n "$b" link set "${b}-${a}" name "$ib"
+  ip -n "$a" addr add "$ip_a" dev "$ia"
+  ip -n "$b" addr add "$ip_b" dev "$ib"
+  ip -n "$a" link set "$ia" up
+  ip -n "$b" link set "$ib" up
+}
+
+link_pair s1 eth0 10.12.0.1/30 s2 eth0 10.12.0.2/30
+link_pair s2 eth1 10.24.0.1/30 s4 eth0 10.24.0.2/30
+link_pair s4 eth1 10.34.0.1/30 s3 eth1 10.34.0.2/30
+link_pair s3 eth0 10.13.0.1/30 s1 eth1 10.13.0.2/30
+
+# Boucle de routage volontaire vers le préfixe TEST-NET-1 (192.0.2.0/24, RFC 5737)
+ip -n s1 route add 192.0.2.0/24 via 10.12.0.2
+ip -n s2 route add 192.0.2.0/24 via 10.24.0.2
+ip -n s4 route add 192.0.2.0/24 via 10.34.0.2
+ip -n s3 route add 192.0.2.0/24 via 10.13.0.2
+
+echo "Boucle créée ! Testez :"
+echo "  sudo ip netns exec s1 ping -c 2 192.0.2.1"
+echo "  sudo ip netns exec s1 tcpdump -ni eth0 icmp"

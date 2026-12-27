@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Épuisement d'IPv4 et transition vers IPv6</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="nat-wireshark.html">← TP traces Wireshark NAT</a><span class="sep">|</span><a href="08-lab-congestion.html">TP congestion →</a></div>
+  </nav>
+
+  <h1>Épuisement d'IPv4 et transition vers IPv6</h1>
+
+  <h2>1. Épuisement des stocks libres d'IPv4</h2>
+  <p>
+    Avec 32 bits (~4,3 milliards d'adresses théoriques), l'espace IPv4 public est épuisé depuis plusieurs années au niveau des registres mondiaux (IANA) et régionaux (RIR) :
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Registre</th><th>Région couverte</th><th>Date clé d'épuisement du pool libre</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong><a href="https://www.iana.org/assignments/ipv4-address-space/ipv4-address-space.xml">IANA</a></strong></td><td>Pool central mondial</td><td>3 février 2011</td></tr>
+      <tr><td><strong><a href="https://www.apnic.net/">APNIC</a></strong></td><td>Asie-Pacifique</td><td>15 avril 2011</td></tr>
+      <tr><td><strong><a href="https://www.ripe.net/">RIPE NCC</a></strong></td><td>Europe, Moyen-Orient, Asie centrale</td><td>14 septembre 2012 (dernier <code>/8</code>) · 25 novembre 2019 (dernier pool <code>/22</code> épuisé)</td></tr>
+      <tr><td><strong><a href="https://www.lacnic.net/">LACNIC</a></strong></td><td>Amérique latine &amp; Caraïbes</td><td>10 juin 2014 (phase finale) · 19 août 2020 (pool final épuisé)</td></tr>
+      <tr><td><strong><a href="https://www.arin.net/">ARIN</a></strong></td><td>Amérique du Nord</td><td>24 septembre 2015</td></tr>
+      <tr><td><strong><a href="https://www.afrinic.net/">AFRINIC</a></strong></td><td>Afrique</td><td>3 avril 2017 (phase 1 <em>soft landing</em>) · 13 janvier 2020 (phase 2)</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Pour continuer à fonctionner en IPv4, les opérateurs et entreprises s'appuient sur le <strong>marché secondaire de transfert/location</strong> d'adresses IPv4, sur le <strong>NAT</strong> en entreprise/domicile, et sur le <strong>CGNAT</strong> (<em>Carrier-Grade NAT</em>, bloc <code>100.64.0.0/10</code>, <a href="https://www.rfc-editor.org/info/rfc6598">RFC 6598</a>) chez les FAI et opérateurs mobiles.
+    <em>(Rappel : les blocs IPv4/IPv6 en France sont alloués via le <strong>RIPE NCC</strong> ou un LIR, et non par l'AFNIC.)</em>
+  </p>
+
+  <h2>2. IPv6 (<a href="https://www.rfc-editor.org/info/rfc8200">RFC 8200</a>) : l'essentiel</h2>
+  <p>
+    IPv6 résout durablement la pénurie d'adresses et simplifie le traitement dans les routeurs :
+  </p>
+  <ul>
+    <li><strong>Adresses sur 128 bits</strong> (~3,4 × 10<sup>38</sup> adresses), écrites en 8 groupes de 16 bits en hexadécimal séparés par <code>:</code>, avec compression des zéros consécutifs par <code>::</code> (ex. <code>2001:0db8:0000:0000::1</code> → <code>2001:db8::1</code>).</li>
+    <li><strong>En-tête fixe de 40 octets</strong> : plus de checksum recalculé à chaque routeur, plus de fragmentation par les routeurs intermédiaires (uniquement par la source).</li>
+    <li><strong>Fin du NAT nécessaire</strong> : chaque appareil peut recevoir une adresse globalement routable (<code>2000::/3</code>), la sécurité étant assurée par un pare-feu à état.</li>
+    <li><strong>NDP (RFC 4861) et SLAAC (RFC 4862)</strong> : remplacent ARP et permettent l'auto-configuration d'adresse sans serveur DHCPv6 (en s'appuyant sur ICMPv6).</li>
+    <li><strong>Préfixes courants</strong> : <code>::1/128</code> (loopback), <code>fe80::/10</code> (lien local, obligatoire sur chaque interface), <code>fc00::/7</code> (adresses locales uniques ULA), <code>2001:db8::/32</code> (documentation).</li>
+  </ul>
+
+  <h2>3. État du déploiement mondial</h2>
+  <p>
+    Selon les <a href="https://www.google.com/intl/en/ipv6/statistics.html">statistiques publiques de Google</a> (mesure des utilisateurs accédant aux services Google), le trafic natif IPv6 a franchi pour la première fois le seuil symbolique des <strong>50 % le 28 mars 2026</strong> et oscille autour de 50 %–51,5 % fin 2026 (les mécanismes de transition par tunnel comme 6to4 ou Teredo étant désormais à ~0 %).
+    <em>Précision méthodologique :</em> ce chiffre reflète le trafic utilisateur (« eyeball ») vers Google ; il est tiré vers le haut par les réseaux mobiles et les grands FAI, et peut différer des mesures globales de cœur de réseau (APNIC Labs, Cloudflare Radar).
+    Dans la pratique moderne, les clients fonctionnent majoritairement en <strong>double pile (dual-stack)</strong> IPv4/IPv6 avec l'algorithme <em>Happy Eyeballs</em> (RFC 8305) qui sélectionne automatiquement le protocole le plus rapide.
+  </p>
+
+  <footer class="page-nav">
+    <a href="nat-wireshark.html">← TP traces Wireshark NAT</a>
+    <a href="08-lab-congestion.html">TP congestion →</a>
+  </footer>
+</body>
+</html>

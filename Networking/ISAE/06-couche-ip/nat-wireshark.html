@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP : analyse de traces Wireshark NAT</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="06-lab-nat.html">← TP NAT</a><span class="sep">|</span><a href="07-ipv4-vers-ipv6.html">Transition IPv6 →</a></div>
+  </nav>
+
+  <h1>NAT Wireshark traces analysis</h1>
+  <p><em>(Adapté de Kurose &amp; Ross, Computer Networking: A Top-Down Approach — traces locales : <a href="../assets/data/NAT_traces.zip"><code>NAT_traces.zip</code></a>.)</em></p>
+
+  <p>
+    Dans ce TP, on observe le comportement réel d'un routeur NAT en comparant deux captures Wireshark prises de part et d'autre d'une box résidentielle lors d'une requête HTTP vers <code>www.google.com</code> (<code>64.233.169.104</code>).
+  </p>
+
+  <pre><code>              +-------------+               +--------+               +--------------+
+@@@@@@--------| ISP Network |------O--------|  NAT   |------O--------| Home Network |
+              +-------------+      |        +--------+      |        +--------------+
+                                   |                        |
+                                capture                  capture
+                                NAT_ISP_side             NAT_home_side</code></pre>
+
+  <p>
+    Décompressez <a href="../assets/data/NAT_traces.zip"><code>NAT_traces.zip</code></a> puis ouvrez les deux fichiers dans Wireshark (ou utilisez <code>tshark -r &lt;fichier&gt; -Y "&lt;filtre&gt;"</code>).
+    Pour rappel, les filtres d'affichage Wireshark sont documentés dans le <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html">guide utilisateur Wireshark</a>.
+  </p>
+
+  <h2>Partie 1 — Côté réseau local (<code>NAT_home_side</code>)</h2>
+  <ol>
+    <li>Quelle est l'adresse IP du client dans le réseau local ?</li>
+    <li>Appliquez le filtre <code>http &amp;&amp; ip.addr == 64.233.169.104</code> pour isoler les échanges HTTP avec le serveur principal.</li>
+    <li>Considérez le <code>HTTP GET</code> émis à <code>t = 7.109267</code> : relevez les adresses IP source/destination et les ports TCP source/destination.</li>
+    <li>À quel instant la réponse <code>200 OK</code> correspondante arrive-t-elle ? Relevez ses adresses IP et ports TCP.</li>
+    <li>Retirez le filtre HTTP et appliquez <code>tcp</code> : identifiez le segment <code>SYN</code> initialisant cette connexion (et le <code>SYN-ACK</code> de retour), ainsi que leurs instants, adresses et ports.</li>
+  </ol>
+
+  <h2>Partie 2 — Côté opérateur (<code>NAT_ISP_side</code>)</h2>
+  <p><em>Note : les horloges des deux captures ne sont pas synchronisées.</em></p>
+  <ol start="6">
+    <li>Retrouvez le même <code>HTTP GET</code> dans <code>NAT_ISP_side</code> : relevez son timestamp, ses adresses IP et ses ports TCP. Quels champs sont identiques et lesquels ont changé ?</li>
+    <li>Un champ du message HTTP a-t-il été modifié ? Parmi les champs IPv4 suivants : <em>Version</em>, <em>Header Length</em>, <em>Flags</em>, <em>Checksum</em>, lesquels ont changé et pourquoi ?</li>
+    <li>Retrouvez la réponse <code>200 OK</code> correspondante côté FAI : quels champs diffèrent par rapport à la question 4 ?</li>
+    <li>Retrouvez les segments <code>SYN</code> et <code>SYN-ACK</code> côté FAI et comparez-les à la question 5.</li>
+    <li>À partir de vos observations, complétez l'entrée correspondante de la <strong>table de translation NAT</strong> (<code>IP interne : port interne ↔ IP externe : port externe</code>).</li>
+  </ol>
+
+  <footer class="page-nav">
+    <a href="06-lab-nat.html">← TP NAT</a>
+    <a href="07-ipv4-vers-ipv6.html">Transition IPv6 →</a>
+  </footer>
+</body>
+</html>

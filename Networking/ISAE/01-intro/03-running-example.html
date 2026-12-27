@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exemple compagnon (running example)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Introduction</div>
+    <div><a href="02-environnement-netns.html">← Environnement <code>ip netns</code></a><span class="sep">|</span><a href="../02-outils/01-diagnostic.html">Outils diagnostic →</a></div>
+  </nav>
+
+  <h1>Exemple compagnon (<em>running example</em>)</h1>
+
+  <p>
+    Pour relier les concepts de manière concrète, ce cours s'appuie sur un scénario fil rouge : une application client (chez vous) accède à un serveur distant (un site web campus ou d'entreprise) à travers Internet.
+  </p>
+
+  <figure>
+    <img src="../assets/img/running-example.svg" alt="Exemple compagnon client vers serveur à travers Internet">
+    <figcaption>Architecture type : réseau domestique privé derrière une box/NAT, réseau d'opérateurs publics, pare-feu et LAN distant.</figcaption>
+  </figure>
+
+  <h2>Topologie simplifiée de TP</h2>
+  <p>
+    Pour les manipulations pratiques, nous réduisons ce scénario à deux hôtes (<code>h1</code>, <code>h2</code>) et deux routeurs (<code>r1</code>, <code>r2</code>), en double pile <strong>IPv4 et IPv6</strong> (préfixe de documentation <code>2001:db8::/32</code>, RFC 3849).
+  </p>
+
+  <figure>
+    <img src="../assets/img/topo-running-example.svg" alt="Topologie h1 - r1 - r2 - h2">
+    <figcaption>Topologie de TP créée par <code>setup_running_example.sh</code> avec débits et délais réalistes.</figcaption>
+  </figure>
+
+  <div class="callout lab">
+    <strong class="label">Mettre en place la topologie</strong>
+    <pre><code>sudo bash ../assets/scripts/setup_running_example.sh
+sudo ip netns exec h1 ping -c 3 10.0.2.10
+sudo ip netns exec h1 ping -6 -c 3 2001:db8:2::10</code></pre>
+    Notez les temps aller-retour (RTT) : les délais aller simple sont de 20 ms + 5 ms + 1 ms = 26 ms, soit environ <strong>52 ms de RTT</strong> (auquel s'ajoute le léger délai de transmission).
+  </div>
+
+  <h2>Routes statiques vs routage dynamique</h2>
+  <p>
+    Le script configure des <strong>routes statiques</strong> sur <code>r1</code> et <code>r2</code> afin que la topologie fonctionne immédiatement.
+    Dans un réseau réel, les routeurs échangent dynamiquement leurs routes à l'aide de protocoles comme :
+  </p>
+  <ul>
+    <li><strong>Vecteur de distances</strong> (ex. RIP, basé sur l'algorithme de <a href="https://fr.wikipedia.org/wiki/Algorithme_de_Bellman-Ford">Bellman-Ford</a>) : chaque routeur annonce ses réseaux atteignables et sa distance à ses voisins immédiats.</li>
+    <li><strong>État de liens</strong> (ex. OSPF, basé sur l'algorithme de <a href="https://fr.wikipedia.org/wiki/Algorithme_de_Dijkstra">Dijkstra</a>) : chaque routeur dispose d'une carte du domaine et calcule le plus court chemin vers chaque destination.</li>
+  </ul>
+  <p>
+    Ces protocoles ne sont pas détaillés ici ; nous nous concentrons dans la suite sur le <em>transfert</em> (<em>forwarding</em>), l'adressage et la configuration des tables de routage.
+  </p>
+
+  <footer class="page-nav">
+    <a href="02-environnement-netns.html">← Environnement <code>ip netns</code></a>
+    <a href="../02-outils/01-diagnostic.html">Outils diagnostic →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adressage IPv4, CIDR et masque de sous-réseau</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="../05-paquets/03-lab-decodage.html">← TP décodage</a><span class="sep">|</span><a href="02-transfert-et-topologie.html">Transfert et topologies →</a></div>
+  </nav>
+
+  <h1>Adressage IPv4, CIDR et masque de sous-réseau</h1>
+
+  <p>
+    La couche réseau IP fournit l'<strong>adressage logique</strong> et le <strong>routage</strong> permettant d'interconnecter des réseaux locaux hétérogènes à l'échelle mondiale.
+    Contrairement aux adresses MAC (qui changent à chaque saut), les adresses IP source et destination restent inchangées de bout en bout (hors NAT).
+    <em>Note : la vidéo historique <code>VideoCoucheIP.ogv</code> (18 Mo) est conservée dans le dossier original <code>../../Fonctionnalités de la couche réseau/data/</code>.</em>
+  </p>
+
+  <h2>1. Structure d'une adresse IPv4 et notation CIDR</h2>
+  <p>
+    Une adresse IPv4 comporte <strong>32 bits</strong> (4 octets), écrits en décimal pointé (ex. <code>132.227.1.1</code>).
+    Elle se décompose en deux parties : un <strong>préfixe réseau</strong> (identifiant le sous-réseau IP) et un <strong>identifiant d'hôte</strong>.
+    La coupure entre les deux est indiquée par le <strong>masque réseau</strong> (<em>netmask</em>), noté en <strong>CIDR</strong> (<a href="https://www.rfc-editor.org/info/rfc4632">RFC 4632</a>) par <code>/n</code> où <em>n</em> est le nombre de bits réseau.
+  </p>
+  <p>
+    Exemple : <code>132.227.1.1/16</code> signifie que les 16 premiers bits identifient le réseau (masque <code>255.255.0.0</code>, adresse réseau <code>132.227.0.0/16</code>).
+    De même, un petit bloc d'entreprise de 32 adresses s'écrit par exemple <code>197.11.12.64/27</code> (adresses utilisables de <code>.65</code> à <code>.94</code> ; <code>.64</code> est l'adresse réseau et <code>.95</code> la diffusion).
+  </p>
+
+  <h3>Rappel historique : les classes A, B, C, D</h3>
+  <p>
+    À l'origine (RFC 791, 1981), le découpage était figé en classes rigides, <strong>abandonnées depuis 1993</strong> au profit de CIDR (allocation souple au bit près et agrégation de routes) :
+  </p>
+  <table>
+    <thead>
+      <tr><th>Classe (historique)</th><th>Premiers bits</th><th>1<sup>er</sup> octet</th><th>Préfixe par défaut</th><th>Usage d'origine</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>A</strong></td><td><code>0</code></td><td>0 – 127</td><td><code>/8</code> (255.0.0.0)</td><td>Très grands réseaux</td></tr>
+      <tr><td><strong>B</strong></td><td><code>10</code></td><td>128 – 191</td><td><code>/16</code> (255.255.0.0)</td><td>Réseaux institutionnels</td></tr>
+      <tr><td><strong>C</strong></td><td><code>110</code></td><td>192 – 223</td><td><code>/24</code> (255.255.255.0)</td><td>Petits réseaux</td></tr>
+      <tr><td><strong>D</strong></td><td><code>1110</code></td><td>224 – 239</td><td>—</td><td>Multicast (<a href="https://www.rfc-editor.org/info/rfc1112">RFC 1112</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Comment le masque réseau (<em>netmask</em>) est-il utilisé ?</h2>
+  <p>
+    Pour déterminer si une destination est sur le <strong>même sous-réseau local</strong> (joignable directement au niveau liaison) ou sur un <strong>réseau distant</strong> (nécessitant de passer par un routeur / passerelle), la pile IP effectue un <strong>ET logique bit à bit</strong> entre l'adresse IP et son propre masque.
+  </p>
+  <p>Exemple depuis l'hôte <code>132.227.1.1/16</code> vers <code>132.227.1.14</code> :</p>
+  <table>
+    <thead>
+      <tr><th>Opération</th><th>Octet 1</th><th>Octet 2</th><th>Octet 3</th><th>Octet 4</th><th>Décimal</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Adresse IP</td><td><code>10000100</code></td><td><code>11100011</code></td><td><code>00000001</code></td><td><code>00000001</code></td><td><code>132.227.1.1</code></td></tr>
+      <tr><td>ET Masque <code>/16</code></td><td><code>11111111</code></td><td><code>11111111</code></td><td><code>00000000</code></td><td><code>00000000</code></td><td><code>255.255.0.0</code></td></tr>
+      <tr><td><strong>= Préfixe réseau</strong></td><td><code>10000100</code></td><td><code>11100011</code></td><td><code>00000000</code></td><td><code>00000000</code></td><td><strong><code>132.227.0.0</code></strong></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Le même calcul sur <code>132.227.1.14</code> donne aussi <code>132.227.0.0</code> → les deux machines partagent le même réseau local et communiquent directement via Ethernet (résolution ARP).
+    En revanche, pour <code>192.93.254.85</code>, le résultat est <code>192.93.0.0 ≠ 132.227.0.0</code> → le paquet doit être envoyé à la <strong>passerelle par défaut</strong>.
+  </p>
+
+  <h2>3. Plages réservées et règles d'adressage</h2>
+  <table>
+    <thead>
+      <tr><th>Plage IPv4</th><th>Référence</th><th>Usage</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>0.0.0.0/8</code></td><td>RFC 1122</td><td>Réseau courant (<code>0.0.0.0/0</code> = route par défaut).</td></tr>
+      <tr><td><code>127.0.0.0/8</code></td><td>RFC 1122</td><td><strong>Loopback</strong> (interface locale <code>lo</code>, ex. <code>127.0.0.1</code>), utile pour tester la pile TCP/IP et des services locaux sans carte réseau.</td></tr>
+      <tr><td><code>10.0.0.0/8</code><br><code>172.16.0.0/12</code><br><code>192.168.0.0/16</code></td><td><a href="https://www.rfc-editor.org/info/rfc1918">RFC 1918</a></td><td><strong>Adresses privées</strong> (non routables sur Internet public, utilisées dans les LAN derrière un NAT). Note : <code>172.16.0.0</code> à <code>172.31.255.255</code> et <code>192.168.0.0</code> à <code>192.168.255.255</code>.</td></tr>
+      <tr><td><code>100.64.0.0/10</code></td><td><a href="https://www.rfc-editor.org/info/rfc6598">RFC 6598</a></td><td><strong>CGNAT</strong> (<em>Shared Address Space</em> utilisé par les FAI pour partager une IPv4 publique entre abonnés).</td></tr>
+      <tr><td><code>169.254.0.0/16</code></td><td><a href="https://www.rfc-editor.org/info/rfc3927">RFC 3927</a></td><td>Lien local auto-configuré (APIPA) lorsqu'aucun serveur DHCP ne répond.</td></tr>
+      <tr><td><code>192.0.2.0/24</code><br><code>198.51.100.0/24</code><br><code>203.0.113.0/24</code></td><td>RFC 5737</td><td>Préfixes réservés à la documentation et aux exemples de cours.</td></tr>
+    </tbody>
+  </table>
+
+  <ul>
+    <li><strong>Adresse réseau et broadcast</strong> : dans un sous-réseau classique (ex. <code>192.168.1.0/24</code>), tous les bits hôtes à <code>0</code> désignent le réseau (<code>.0</code>) et tous à <code>1</code> désignent la diffusion (<code>.255</code>). <em>Précision CIDR :</em> dans un bloc plus grand que <code>/24</code> (ex. <code>10.0.0.0/16</code>), <code>10.0.1.0</code> et <code>10.0.0.255</code> sont des adresses d'hôtes tout à fait valides. Sur les liens point-à-point <code>/31</code> (RFC 3021), les deux adresses sont utilisables.</li>
+    <li><strong>Attribution administrative (RIPE NCC vs AFNIC)</strong> : contrairement aux adresses MAC (constructeur), les préfixes IP publics sont attribués de manière hiérarchique par l'<strong>IANA</strong> aux 5 registres régionaux (RIR). En Europe (et donc en France), c'est le <strong><a href="https://www.ripe.net/">RIPE NCC</a></strong> (directement ou via un opérateur / LIR) qui attribue les adresses IPv4/IPv6 — et <em>non</em> l'AFNIC, qui gère le registre des noms de domaine <code>.fr</code>.</li>
+    <li><strong>Identifiant et localisateur</strong> : une adresse IP indique à la fois <em>qui</em> est la machine et <em>où</em> elle se situe dans la hiérarchie de routage (contrairement à une adresse MAC, purement plate).</li>
+  </ul>
+
+  <footer class="page-nav">
+    <a href="../05-paquets/03-lab-decodage.html">← TP décodage</a>
+    <a href="02-transfert-et-topologie.html">Transfert et topologies →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <text x="380" y="24" text-anchor="middle" class="title">Anatomie d’une URL et hiérarchie DNS</text>
+  <rect x="65" y="48" width="630" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="78" y="56" width="84" height="28" rx="4" fill="#0d9488"/><text x="120" y="74" text-anchor="middle" class="white" font-size="12">https://</text>
+  <rect x="170" y="56" width="248" height="28" rx="4" fill="#0077b6"/><text x="294" y="74" text-anchor="middle" class="white" font-size="12">www.isae-supaero.fr</text>
+  <rect x="426" y="56" width="256" height="28" rx="4" fill="#64748b"/><text x="554" y="74" text-anchor="middle" class="white" font-size="12">/fr/formations/index.html</text>
+
+  <text x="120" y="110" text-anchor="middle" class="sub">Protocole (schéma)</text>
+  <text x="294" y="110" text-anchor="middle" class="label" fill="#005582">FQDN (nom de machine)</text>
+  <text x="554" y="110" text-anchor="middle" class="sub">Chemin de la ressource</text>
+
+  <!-- DNS tree -->
+  <line x1="294" y1="118" x2="294" y2="140" class="link-dash"/>
+  <rect x="70" y="140" width="90" height="34" rx="6" fill="#e6f4fa" stroke="#0077b6"/><text x="115" y="161" text-anchor="middle" class="mono-blue">. (racine)</text>
+  <line x1="160" y1="157" x2="195" y2="157" class="link"/>
+  <rect x="195" y="140" width="95" height="34" rx="6" fill="#e6f4fa" stroke="#0077b6"/><text x="242" y="161" text-anchor="middle" class="mono-blue">fr.</text>
+  <line x1="290" y1="157" x2="325" y2="157" class="link"/>
+  <rect x="325" y="140" width="165" height="34" rx="6" fill="#e6f4fa" stroke="#0077b6"/><text x="407" y="161" text-anchor="middle" class="mono-blue">isae-supaero.fr.</text>
+  <line x1="490" y1="157" x2="525" y2="157" class="link"/>
+  <rect x="525" y="140" width="165" height="34" rx="6" fill="#dcfce7" stroke="#059669"/><text x="607" y="161" text-anchor="middle" class="mono" fill="#065f46">www → 192.93.254.x</text>
+  <text x="380" y="196" text-anchor="middle" class="sub">Résolution DNS : le résolveur interroge la hiérarchie (avec mise en cache TTL) pour obtenir l’enregistrement A (IPv4) ou AAAA (IPv6)</text>
+
+</svg>

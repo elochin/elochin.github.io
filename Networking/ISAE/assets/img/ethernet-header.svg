@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 175" width="840" height="175" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <text x="420" y="24" text-anchor="middle" class="title">Format d’une trame Ethernet II (IEEE 802.3)</text>
+  <!-- Preamble -->
+  <rect x="20" y="52" width="84" height="58" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-dasharray="4 3"/>
+  <text x="62" y="76" text-anchor="middle" class="label" font-size="11">Préambule</text>
+  <text x="62" y="92" text-anchor="middle" class="sub" font-size="10">+ SFD (8 o)</text>
+  <!-- Dst MAC -->
+  <rect x="108" y="52" width="132" height="58" rx="3" fill="#0077b6"/>
+  <text x="174" y="76" text-anchor="middle" class="white">MAC Destination</text>
+  <text x="174" y="93" text-anchor="middle" class="white" font-size="10.5" opacity="0.9">6 octets</text>
+  <!-- Src MAC -->
+  <rect x="244" y="52" width="132" height="58" rx="3" fill="#0096c7"/>
+  <text x="310" y="76" text-anchor="middle" class="white">MAC Source</text>
+  <text x="310" y="93" text-anchor="middle" class="white" font-size="10.5" opacity="0.9">6 octets</text>
+  <!-- EtherType -->
+  <rect x="380" y="52" width="90" height="58" rx="3" fill="#0d9488"/>
+  <text x="425" y="76" text-anchor="middle" class="white" font-size="11">EtherType</text>
+  <text x="425" y="93" text-anchor="middle" class="white" font-size="10.5" opacity="0.9">2 octets</text>
+  <!-- Payload -->
+  <rect x="474" y="52" width="268" height="58" rx="3" fill="#e6f4fa" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="608" y="76" text-anchor="middle" class="label" fill="#005582">Données (paquet IP / ARP...)</text>
+  <text x="608" y="93" text-anchor="middle" class="mono">46 à 1 500 octets (MTU)</text>
+  <!-- FCS -->
+  <rect x="746" y="52" width="74" height="58" rx="3" fill="#475569"/>
+  <text x="783" y="76" text-anchor="middle" class="white" font-size="11">FCS (CRC)</text>
+  <text x="783" y="93" text-anchor="middle" class="white" font-size="10.5" opacity="0.9">4 octets</text>
+
+  <!-- Bracket for 14B header + 1518B frame -->
+  <path d="M108,120 L108,128 L470,128 L470,120" fill="none" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="289" y="143" text-anchor="middle" class="mono-blue">En-tête Ethernet : 14 octets (18 o avec tag VLAN 802.1Q)</text>
+  <path d="M108,152 L820,152" fill="none" stroke="#334155" stroke-width="1.3"/>
+  <text x="464" y="167" text-anchor="middle" class="sub">Taille totale trame (hors préambule) : 64 à 1 518 octets (1 522 o avec VLAN 802.1Q) · EtherType : 0x0800 IPv4 · 0x86DD IPv6 · 0x0806 ARP</text>
+
+</svg>

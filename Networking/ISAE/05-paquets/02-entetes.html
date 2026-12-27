@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>En-têtes Ethernet, IPv4, IPv6, UDP et TCP</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Paquets &amp; en-têtes</div>
+    <div><a href="01-paquets-et-delais.html">← Paquets et délais</a><span class="sep">|</span><a href="03-lab-decodage.html">TP décodage →</a></div>
+  </nav>
+
+  <h1>En-têtes de paquets : Ethernet, IPv4, IPv6, UDP, TCP</h1>
+
+  <p>
+    Chaque couche ajoute un en-tête de taille typique : <strong>Ethernet</strong> 14 octets (+ 4 octets FCS en fin de trame), <strong>IPv4</strong> 20 octets (sans options), <strong>IPv6</strong> 40 octets fixes, <strong>UDP</strong> 8 octets, <strong>TCP</strong> 20 octets (sans options).
+    Tous les protocoles Internet transmettent les entiers multi-octets en ordre <strong><em>big-endian</em></strong> (<em>network byte order</em>), contrairement aux architectures x86/ARM usuelles (<em>little-endian</em>) : en programmation socket C, on utilise <code>htons()</code> / <code>htonl()</code> / <code>ntohs()</code> / <code>ntohl()</code>.
+  </p>
+
+  <h2>1. En-tête Ethernet II (couche liaison)</h2>
+  <figure>
+    <img src="../assets/img/ethernet-header.svg" alt="Format d'une trame Ethernet II">
+    <figcaption>Trame Ethernet II : charge utile maximale (MTU) de 1 500 octets, trame totale de 1 518 octets (1 522 avec tag VLAN 802.1Q).</figcaption>
+  </figure>
+  <p>
+    Les adresses MAC (6 octets, 48 bits) ont une portée strictement <strong>locale au lien</strong> : la trame émise par un poste ne porte jamais l'adresse MAC d'un serveur distant, mais celle de sa <strong>passerelle par défaut</strong>.
+    Le champ <code>EtherType</code> indique le protocole encapsulé (<code>0x0800</code> IPv4, <code>0x86DD</code> IPv6, <code>0x0806</code> ARP).
+    Vous pouvez consulter le MTU d'une interface avec <code>ip link show</code>.
+  </p>
+
+  <h2>2. En-tête IPv4 (<a href="https://www.rfc-editor.org/info/rfc791">RFC 791</a>) et comparaison IPv6 (<a href="https://www.rfc-editor.org/info/rfc8200">RFC 8200</a>)</h2>
+  <figure>
+    <img src="../assets/img/ipv4-vs-ipv6-header.svg" alt="Comparaison des en-têtes IPv4 et IPv6">
+    <figcaption>IPv6 double la taille de l'en-tête (adresses 128 bits) mais supprime le checksum et les champs de fragmentation.</figcaption>
+  </figure>
+
+  <table>
+    <thead>
+      <tr><th>Champ IPv4</th><th>Taille</th><th>Rôle</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Version</strong></td><td>4 bits</td><td>Vaut <code>4</code> pour IPv4 (<code>6</code> pour IPv6).</td></tr>
+      <tr><td><strong>IHL</strong></td><td>4 bits</td><td>Longueur de l'en-tête en mots de 32 bits : de <code>5</code> (20 o) à <code>15</code> (60 o avec options).</td></tr>
+      <tr><td><strong>DSCP / ECN</strong> (ex-ToS)</td><td>8 bits</td><td>Différenciation de service (<strong>DSCP</strong>, <a href="https://www.rfc-editor.org/info/rfc2474">RFC 2474</a>, 6 bits) et notification explicite de congestion (<strong>ECN</strong>, <a href="https://www.rfc-editor.org/info/rfc3168">RFC 3168</a>, 2 bits).</td></tr>
+      <tr><td><strong>Total Length</strong></td><td>16 bits</td><td>Taille totale en octets (en-tête + données), max. 65 535 octets.</td></tr>
+      <tr><td><strong>Identification</strong></td><td>16 bits</td><td>Identifie les fragments appartenant à un même datagramme.</td></tr>
+      <tr><td><strong>Flags</strong></td><td>3 bits</td><td>Bit 0 réservé (<code>0</code>) · <strong>DF</strong> (<em>Don't Fragment</em>) · <strong>MF</strong> (<em>More Fragments</em>).</td></tr>
+      <tr><td><strong>Fragment Offset</strong></td><td>13 bits</td><td>Position du fragment dans le datagramme d'origine (multiple de <strong>8 octets</strong>).</td></tr>
+      <tr><td><strong>TTL</strong> (<em>Time To Live</em>)</td><td>8 bits</td><td>Décrémenté de 1 par chaque routeur (limite le nombre de sauts, RFC 1812 ; en IPv6 : <em>Hop Limit</em>).</td></tr>
+      <tr><td><strong>Protocol</strong></td><td>8 bits</td><td>Protocole encapsulé : <code>1</code> ICMP, <code>6</code> TCP, <code>17</code> UDP (registre IANA). En IPv6 : <em>Next Header</em>.</td></tr>
+      <tr><td><strong>Header Checksum</strong></td><td>16 bits</td><td>Intégrité de l'en-tête IPv4 uniquement (recalculé à chaque routeur). Supprimé en IPv6.</td></tr>
+      <tr><td><strong>Adresses Source / Dest.</strong></td><td>2 × 32 bits</td><td>Adresses IPv4 de bout en bout (inchangées hors NAT).</td></tr>
+      <tr><td><strong>Options + Bourrage</strong></td><td>Variable</td><td>Complétées pour que la taille de l'en-tête soit un multiple de 4 octets (<code>IHL × 4</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. En-tête UDP (<a href="https://www.rfc-editor.org/info/rfc768">RFC 768</a>)</h2>
+  <pre><code>  0      7 8     15 16    23 24    31
+ +--------+--------+--------+--------+
+ |   Source Port   | Destination Port|
+ +--------+--------+--------+--------+
+ |     Length      |    Checksum     |
+ +--------+--------+--------+--------+
+ |          data octets ...          |</code></pre>
+  <p>Minimaliste (8 octets) : ports source/destination (multiplexage des applications), longueur totale et somme de contrôle.</p>
+
+  <h2>4. En-tête TCP (<a href="https://www.rfc-editor.org/info/rfc9293">RFC 9293</a>, remplace RFC 793)</h2>
+  <pre><code>  0                   1                   2                   3
+  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ |          Source Port          |       Destination Port        |
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ |                        Sequence Number                        |
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ |                    Acknowledgment Number                      |
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ |  Data | Reserved  |U|A|P|R|S|F|                               |
+ | Offset| (CWR/ECE) |R|C|S|S|Y|I|            Window             |
+ |       |           |G|K|H|T|N|N|                               |
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ |           Checksum            |         Urgent Pointer        |
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ |                    Options                    |    Padding    |
+ +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+</code></pre>
+  <p>
+    TCP ajoute numéros de séquence et d'acquittement (fiabilité et remise en ordre), drapeaux de contrôle (<code>SYN</code>, <code>ACK</code>, <code>FIN</code>, <code>RST</code>, <code>PSH</code>, <code>URG</code> + bits ECN <code>CWR</code>/<code>ECE</code>) et fenêtre de réception (contrôle de flux).
+  </p>
+
+  <footer class="page-nav">
+    <a href="01-paquets-et-delais.html">← Paquets et délais</a>
+    <a href="03-lab-decodage.html">TP décodage →</a>
+  </footer>
+</body>
+</html>

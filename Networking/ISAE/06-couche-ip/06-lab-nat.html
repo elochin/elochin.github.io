@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP : mise en œuvre d'un NAT (nftables / iptables)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="05-firewall-nat.html">← Pare-feu et NAT</a><span class="sep">|</span><a href="nat-wireshark.html">TP traces Wireshark NAT →</a></div>
+  </nav>
+
+  <h1>TP : mise en œuvre d'un NAT sous Linux</h1>
+
+  <p>
+    La topologie <code>setup_nat.sh</code> simule un poste privé (<code>client</code> : <code>192.168.1.10/24</code>), une box/routeur NAT (<code>nat</code> : <code>192.168.1.1</code> côté LAN, <code>203.0.113.1</code> côté WAN) et un serveur distant (<code>srv</code> : <code>203.0.113.10/24</code>).
+    Comme sur Internet, <code>srv</code> ne connaît <strong>aucune route</strong> vers le réseau privé <code>192.168.1.0/24</code>.
+  </p>
+
+  <div class="callout lab">
+    <strong class="label">Étape 1 — Constater le problème sans NAT</strong>
+    <pre><code>sudo bash ../assets/scripts/setup_nat.sh
+
+# Terminal 1 : capturer sur srv
+sudo ip netns exec srv tcpdump -i eth0 -nn icmp
+
+# Terminal 2 : pinger depuis client (aucune réponse attendue !)
+sudo ip netns exec client ping -c 3 203.0.113.10</code></pre>
+    Vous voyez les requêtes arriver sur <code>srv</code> avec l'adresse source <code>192.168.1.10</code> : <code>srv</code> essaie de répondre via sa passerelle par défaut sans pouvoir joindre le réseau privé.
+  </div>
+
+  <div class="callout lab">
+    <strong class="label">Étape 2 — Activer le masquerading (NAT)</strong>
+    <p><strong>Méthode moderne recommandée (<code>nftables</code>) :</strong></p>
+    <pre><code>sudo ip netns exec nat nft add table ip mynat
+sudo ip netns exec nat nft 'add chain ip mynat postrouting { type nat hook postrouting priority 100 ; }'
+sudo ip netns exec nat nft add rule ip mynat postrouting oifname "eth1" masquerade</code></pre>
+
+    <p><strong>Équivalent historique (<code>iptables</code>) :</strong></p>
+    <pre><code>sudo ip netns exec nat iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE</code></pre>
+  </div>
+
+  <div class="callout lab">
+    <strong class="label">Étape 3 — Observer la réécriture d'adresse</strong>
+    Relancez <code>sudo ip netns exec client ping -c 3 203.0.113.10</code>.
+    <ol>
+      <li>Quelle est désormais l'adresse IP source vue par <code>srv</code> dans <code>tcpdump</code> ?</li>
+      <li>Comparez simultanément les captures sur <code>nat:eth0</code> (côté LAN) et <code>nat:eth1</code> (côté WAN).</li>
+      <li>Affichez les règles actives : <code>sudo ip netns exec nat nft list ruleset</code> (ou <code>iptables -t nat -L -v -n</code>).</li>
+    </ol>
+  </div>
+
+  <p>
+    Pour poursuivre avec l'analyse d'une vraie trace HTTP passant à travers une box NAT, passez au <a href="nat-wireshark.html">TP d'analyse de traces Wireshark NAT</a> (traces locales incluses).
+  </p>
+
+  <footer class="page-nav">
+    <a href="05-firewall-nat.html">← Pare-feu et NAT</a>
+    <a href="nat-wireshark.html">TP traces Wireshark NAT →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 265" width="760" height="265" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <text x="380" y="24" text-anchor="middle" class="title">Adresses IP secondaires (réseau IP virtuel superposé)</text>
+  <!-- Left hosts -->
+  <line x1="120" y1="75" x2="290" y2="140" class="link"/>
+  <line x1="120" y1="140" x2="290" y2="140" class="link"/>
+  <line x1="120" y1="205" x2="290" y2="140" class="link"/>
+  <!-- Core link -->
+  <line x1="290" y1="140" x2="470" y2="140" class="link"/>
+  <!-- Right hosts -->
+  <line x1="470" y1="140" x2="640" y2="75" class="link"/>
+  <line x1="470" y1="140" x2="640" y2="140" class="link"/>
+  <line x1="470" y1="140" x2="640" y2="205" class="link"/>
+
+  
+    <g transform="translate(95,72)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n3</text>
+    </g>
+  
+    <g transform="translate(95,138)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n4</text>
+    </g>
+  
+    <g transform="translate(95,204)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n5</text>
+    </g>
+  
+    <g transform="translate(290,140)">
+      <ellipse cx="0" cy="8" rx="28" ry="12" fill="#005582"/>
+      <rect x="-28" y="-8" width="56" height="16" fill="#0077b6"/>
+      <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#0096c7" stroke="#005582" stroke-width="1"/>
+      <path d="M-12,-10 L-4,-10 L-4,-13 L1,-8 L-4,-3 L-4,-6 L-12,-6 Z" fill="#fff" transform="rotate(-15)"/>
+      <path d="M12,-6 L4,-6 L4,-3 L-1,-8 L4,-13 L4,-10 L12,-10 Z" fill="#fff" transform="rotate(-15)"/>
+      <text x="0" y="34" text-anchor="middle" class="label">r1</text>
+    </g>
+  
+    <g transform="translate(470,140)">
+      <ellipse cx="0" cy="8" rx="28" ry="12" fill="#005582"/>
+      <rect x="-28" y="-8" width="56" height="16" fill="#0077b6"/>
+      <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#0096c7" stroke="#005582" stroke-width="1"/>
+      <path d="M-12,-10 L-4,-10 L-4,-13 L1,-8 L-4,-3 L-4,-6 L-12,-6 Z" fill="#fff" transform="rotate(-15)"/>
+      <path d="M12,-6 L4,-6 L4,-3 L-1,-8 L4,-13 L4,-10 L12,-10 Z" fill="#fff" transform="rotate(-15)"/>
+      <text x="0" y="34" text-anchor="middle" class="label">r2</text>
+    </g>
+  
+        <g transform="translate(665,72)">
+          <rect x="-18" y="-24" width="36" height="44" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="-13" y="-17" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="-7" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="3" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <circle cx="9" cy="14" r="2.2" fill="#22c55e"/>
+          <text x="0" y="36" text-anchor="middle" class="label">n6</text>
+        </g>
+  
+        <g transform="translate(665,138)">
+          <rect x="-18" y="-24" width="36" height="44" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="-13" y="-17" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="-7" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="3" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <circle cx="9" cy="14" r="2.2" fill="#22c55e"/>
+          <text x="0" y="36" text-anchor="middle" class="label">n7</text>
+        </g>
+  
+        <g transform="translate(665,204)">
+          <rect x="-18" y="-24" width="36" height="44" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="-13" y="-17" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="-7" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="3" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <circle cx="9" cy="14" r="2.2" fill="#22c55e"/>
+          <text x="0" y="36" text-anchor="middle" class="label">n8</text>
+        </g>
+
+  <text x="195" y="75" text-anchor="middle" class="mono">10.0.1.0/24</text>
+  <text x="195" y="132" text-anchor="middle" class="mono">10.0.2.0/24</text>
+  <text x="195" y="200" text-anchor="middle" class="mono">10.0.3.0/24</text>
+  <text x="380" y="124" text-anchor="middle" class="mono-blue">10.0.0.0/24</text>
+  <text x="380" y="192" text-anchor="middle" class="sub">Secondaire : 192.168.x.y/24</text>
+  <text x="565" y="75" text-anchor="middle" class="mono">10.0.4.0/24</text>
+  <text x="565" y="132" text-anchor="middle" class="mono">10.0.5.0/24</text>
+  <text x="565" y="200" text-anchor="middle" class="mono">10.0.6.0/24</text>
+  <text x="380" y="246" text-anchor="middle" class="sub">Sous Linux (iproute2) : plusieurs adresses IP coexistent sur une même interface sans alias :0 (ip addr add ... dev eth0)</text>
+
+</svg>

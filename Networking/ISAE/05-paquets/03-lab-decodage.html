@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP : décoder une capture de paquet hexadécimale</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Paquets &amp; en-têtes</div>
+    <div><a href="02-entetes.html">← En-têtes</a><span class="sep">|</span><a href="../06-couche-ip/01-adressage-ipv4.html">Adressage IPv4 →</a></div>
+  </nav>
+
+  <h1>TP : décoder une capture de paquet IPv4</h1>
+
+  <p>
+    Voici un paquet IPv4 capturé avec <code>tcpdump -i eth2 -X</code> (sans l'en-tête Ethernet, donc l'octet <code>0x0000</code> est le premier octet de l'en-tête IP) :
+  </p>
+
+  <pre><code>tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on eth2, link-type EN10MB (Ethernet), capture size 65535 bytes
+    0x0000:  4500 0054 c82c 4000 4001 a555 0aa1 03d3  E..T.,@.@..U....
+    0x0010:  c05d fe55 0800 cb4b 4208 0029 e55d d157  .].U...KB..).].W
+    0x0020:  44ca 0400 0809 0a0b 0c0d 0e0f 1011 1213  D...............
+    0x0030:  1415 1617 1819 1a1b 1c1d 1e1f 2021 2223  .............!"#
+    0x0040:  2425 2627 2829 2a2b 2c2d 2e2f 3031 3233  $%&amp;'()*+,-./0123
+    0x0050:  3435 3637                                4567</code></pre>
+
+  <div class="callout lab">
+    <strong class="label">Travail demandé</strong>
+    <ol>
+      <li>En vous référant au format de l'<a href="02-entetes.html">en-tête IPv4</a>, décodez les champs :
+        <strong>Version</strong>, <strong>IHL</strong>, <strong>Total Length</strong>, <strong>Flags</strong>, <strong>TTL</strong>, <strong>Protocol</strong>, <strong>Source Address</strong> et <strong>Destination Address</strong>.
+      </li>
+      <li>Ce paquet contient-il des options IPv4 ? Est-il fragmenté ?</li>
+      <li>Convertissez les adresses IP en décimal pointé et essayez une résolution inverse (<code>host &lt;ip&gt;</code> ou <code>dig -x &lt;ip&gt;</code>).</li>
+      <li>Quelle commande / quel protocole a généré ce paquet ? (Indice : regardez le champ <code>Protocol</code> ainsi que la suite ASCII <code>0809 0a0b ... 3435 3637</code> !)</li>
+    </ol>
+  </div>
+
+  <h2>Astuce : convertir rapidement en hexadécimal</h2>
+  <p>Utilisez la calculatrice en mode programmeur, ou directement Python dans le terminal :</p>
+  <pre><code># Convertir la longueur totale (0x0054) et le TTL (0x40)
+python3 -c "print(0x0054, 0x40)"
+
+# Convertir une adresse IPv4 hexadécimale (ex. 0x0a 0xa1 0x03 0xd3)
+python3 -c "print('.'.join(str(b) for b in bytes.fromhex('0aa103d3')))"</code></pre>
+
+  <footer class="page-nav">
+    <a href="02-entetes.html">← En-têtes</a>
+    <a href="../06-couche-ip/01-adressage-ipv4.html">Adressage IPv4 →</a>
+  </footer>
+</body>
+</html>

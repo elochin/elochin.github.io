@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résolution DNS et requêtes HTTP avec curl</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Outils réseau</div>
+    <div><a href="01-diagnostic.html">← Diagnostic</a><span class="sep">|</span><a href="03-sniffers.html">Sniffers →</a></div>
+  </nav>
+
+  <h1>DNS (<code>dig</code>, <code>host</code>, <code>nslookup</code>) et HTTP (<code>curl</code>)</h1>
+
+  <h2>1. Interroger le DNS : <code>dig</code>, <code>host</code> et <code>nslookup</code></h2>
+  <p>
+    Ces trois utilitaires (fournis avec BIND / <em>Internet Systems Consortium</em>) permettent d'interroger le système DNS :
+    <code>nslookup</code> est le plus ancien, <code>host</code> est le plus concis pour un usage quotidien, et <code>dig</code> est le plus complet pour le diagnostic (sections <em>QUESTION</em>, <em>ANSWER</em>, <em>AUTHORITY</em>, <em>ADDITIONAL</em>).
+  </p>
+
+  <pre><code># Résolution simple (IPv4 A, IPv6 AAAA, alias CNAME)
+$ host www.isae-supaero.fr
+
+# Interrogation détaillée avec dig (options +short pour script)
+$ dig www.isae-supaero.fr A
+$ dig www.isae-supaero.fr AAAA
+$ dig +short www.isae-supaero.fr
+
+# Interrogation historique
+$ nslookup www.isae-supaero.fr</code></pre>
+  <p>
+    Consultez les enregistrements principaux : <code>A</code> (adresse IPv4), <code>AAAA</code> (adresse IPv6), <code>CNAME</code> (alias canonique), <code>MX</code> (serveurs mail) et <code>NS</code> (serveurs de noms faisant autorité).
+  </p>
+
+  <h2>2. Tester HTTP/HTTPS avec <code>curl</code></h2>
+  <p>
+    <code>curl</code> est un client en ligne de commande multi-protocoles (HTTP/1.1, HTTP/2, HTTP/3, TLS, FTP…).
+    La spécification HTTP moderne est définie dans la série de RFC publiée en juin 2022 :
+    <a href="https://www.rfc-editor.org/info/rfc9110">RFC 9110</a> (sémantique HTTP, remplace RFC 7231 et l'historique RFC 2616),
+    <a href="https://www.rfc-editor.org/info/rfc9112">RFC 9112</a> (HTTP/1.1) et
+    <a href="https://www.rfc-editor.org/info/rfc9114">RFC 9114</a> (HTTP/3 sur QUIC).
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Option</th><th>Effet</th><th>Exemple</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><em>(défaut)</em></td><td>Requête GET, affiche le corps</td><td><code>curl https://www.isae-supaero.fr/fr</code></td></tr>
+      <tr><td><code>-i</code></td><td>Affiche en-têtes <strong>et</strong> corps de la réponse</td><td><code>curl -i https://example.com/</code></td></tr>
+      <tr><td><code>-I</code></td><td>Requête HEAD : en-têtes uniquement</td><td><code>curl -I https://example.com/</code></td></tr>
+      <tr><td><code>-L</code></td><td>Suit automatiquement les redirections (301/302)</td><td><code>curl -L http://example.com/</code></td></tr>
+      <tr><td><code>-v</code> / <code>--verbose</code></td><td>Détaille DNS, TCP, négociation TLS, en-têtes</td><td><code>curl -vI https://example.com/</code></td></tr>
+      <tr><td><code>-X</code> / <code>-d</code> / <code>-H</code></td><td>Méthode HTTP, corps POST/PUT et en-tête personnalisé</td><td><code>curl -X POST -H "Content-Type: application/json" -d '{"k":"v"}' https://httpbin.org/post</code></td></tr>
+      <tr><td><code>-o</code> / <code>-O</code></td><td>Enregistre la réponse dans un fichier</td><td><code>curl -o page.html https://example.com/</code></td></tr>
+      <tr><td><code>-A</code></td><td>Modifie l'en-tête <code>User-Agent</code></td><td><code>curl -A "MonClient/1.0" https://example.com/</code></td></tr>
+      <tr><td><code>-4</code> / <code>-6</code></td><td>Force IPv4 ou IPv6</td><td><code>curl -6 -I https://example.com/</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout lab">
+    <strong class="label">À observer avec <code>curl -vI</code></strong>
+    Lancez <code>curl -vI https://www.isae-supaero.fr/fr</code> et repérez dans la sortie :
+    <ol>
+      <li>la résolution DNS et l'adresse IP distante (IPv4 ou IPv6),</li>
+      <li>l'établissement de la connexion TCP sur le port 443,</li>
+      <li>la négociation ALPN (<code>h2</code> pour HTTP/2 ou <code>http/1.1</code>) et TLS (TLSv1.3 de nos jours),</li>
+      <li>les en-têtes HTTP de réponse (<code>content-type</code>, <code>content-length</code>, code de statut <code>200</code> / <code>301</code>).</li>
+    </ol>
+  </div>
+
+  <footer class="page-nav">
+    <a href="01-diagnostic.html">← Diagnostic</a>
+    <a href="03-sniffers.html">Sniffers →</a>
+  </footer>
+</body>
+</html>

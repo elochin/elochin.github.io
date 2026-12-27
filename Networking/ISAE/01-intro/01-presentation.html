@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quelques définitions — Couche réseau IP</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Introduction</div>
+    <div><a href="02-environnement-netns.html">Environnement <code>ip netns</code> →</a></div>
+  </nav>
+
+  <h1>Quelques définitions</h1>
+
+  <p>
+    Les trois composantes essentielles d'Internet — <strong>LAN</strong>, <strong>IP</strong> et <strong>TCP/UDP</strong> — correspondent à des <strong>couches</strong> protocolaires.
+    Avec la couche <strong>application</strong> (le logiciel utilisateur), elles forment le <strong>modèle à quatre couches</strong> TCP/IP.
+    Une couche s'apparente à une bibliothèque ou une interface de programmation offrant un service précis à la couche supérieure, tout en s'appuyant sur la couche inférieure :
+  </p>
+
+  <figure>
+    <img src="../assets/img/boxlayers.svg" alt="Pile protocolaire TCP/IP à 4 et 5 couches">
+    <figcaption>Modèle en couches TCP/IP (4 couches) et séparation liaison / physique (5 couches).</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Couche application</strong> : génère les données utilisateur (requête HTTP, requête DNS, courriel…).</li>
+    <li><strong>Couche transport (TCP, UDP, QUIC)</strong> : assure le transport logique de bout en bout entre processus (ports, fiabilité éventuelle, contrôle de congestion).</li>
+    <li><strong>Couche réseau / Internet (IPv4, IPv6, ICMP)</strong> : assure l'<strong>adressage logique</strong> et l'<strong>acheminement</strong> des paquets entre réseaux locaux interconnectés.</li>
+    <li><strong>Couche liaison (Ethernet, Wi-Fi)</strong> : assure la livraison des trames entre machines partageant un même lien local à partir des adresses matérielles (MAC).</li>
+    <li><strong>Couche physique</strong> : transmet les bits sous forme de signaux électriques, optiques ou radio.</li>
+  </ul>
+
+  <p>
+    La couche physique et la couche liaison sont étroitement couplées dans la pratique (carte réseau et pilote noyau).
+    On les regroupe parfois en une seule couche « Accès réseau » (modèle à <strong>4 couches</strong>), ou on les distingue explicitement (modèle à <strong>5 couches</strong>).
+    Chaque hôte d'Internet implémente cette pile logicielle pour communiquer avec un hôte distant.
+  </p>
+
+  <footer class="page-nav">
+    <a href="../index.html">← Sommaire</a>
+    <a href="02-environnement-netns.html">Environnement <code>ip netns</code> →</a>
+  </footer>
+</body>
+</html>

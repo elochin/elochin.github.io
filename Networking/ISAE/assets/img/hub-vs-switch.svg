@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <text x="380" y="24" text-anchor="middle" class="title">TP ARP : Hub (diffusion systématique) vs Switch (apprentissage MAC)</text>
+
+  <!-- Left: Hub -->
+  <rect x="20" y="42" width="348" height="200" rx="8" fill="#fff8e6" stroke="#d97706" stroke-dasharray="5 3"/>
+  <text x="194" y="62" text-anchor="middle" class="label" fill="#92400e">Hub — br-hub (ageing_time 0)</text>
+  <line x1="95" y1="115" x2="194" y2="165" class="link"/>
+  <line x1="293" y1="115" x2="194" y2="165" class="link"/>
+  <line x1="194" y1="165" x2="194" y2="210" class="link"/>
+  
+    <g transform="translate(95,108)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n3</text>
+    </g>
+  <text x="95" y="80" text-anchor="middle" class="mono">10.0.0.20/24</text>
+  
+    <g transform="translate(293,108)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n4</text>
+    </g>
+  <text x="293" y="80" text-anchor="middle" class="mono">10.0.0.21/24</text>
+  
+    <g transform="translate(194,206)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n7</text>
+    </g>
+  <text x="268" y="218" class="mono">10.0.0.22/24</text>
+  
+    <g transform="translate(194,152)">
+      <rect x="-28" y="-14" width="56" height="28" rx="4" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+      <line x1="-18" y1="-2" x2="18" y2="-2" stroke="#fff" stroke-width="2.2"/><circle cx="-18" cy="-2" r="2.5" fill="#fff"/><circle cx="18" cy="-2" r="2.5" fill="#fff"/><line x1="-12" y1="6" x2="12" y2="6" stroke="#fff" stroke-width="2"/>
+      <text x="0" y="30" text-anchor="middle" class="label">hub</text>
+    </g>
+
+  <!-- Right: Switch -->
+  <rect x="392" y="42" width="348" height="200" rx="8" fill="#ecfdf5" stroke="#059669" stroke-dasharray="5 3"/>
+  <text x="566" y="62" text-anchor="middle" class="label" fill="#065f46">Switch L2 — br-sw (ageing_time 300 s)</text>
+  <line x1="467" y1="115" x2="566" y2="165" class="link"/>
+  <line x1="665" y1="115" x2="566" y2="165" class="link"/>
+  <line x1="566" y1="165" x2="566" y2="210" class="link"/>
+  
+    <g transform="translate(467,108)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n5</text>
+    </g>
+  <text x="467" y="80" text-anchor="middle" class="mono">10.0.1.20/24</text>
+  
+    <g transform="translate(665,108)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n6</text>
+    </g>
+  <text x="665" y="80" text-anchor="middle" class="mono">10.0.1.21/24</text>
+  
+    <g transform="translate(566,206)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">n8</text>
+    </g>
+  <text x="640" y="218" class="mono">10.0.1.22/24</text>
+  
+    <g transform="translate(566,152)">
+      <rect x="-28" y="-14" width="56" height="28" rx="4" fill="#0d9488" stroke="#115e59" stroke-width="1.5"/>
+      <path d="M-18,-3 L12,-3 L12,-6 L18,-1 L12,4 L12,1 L-18,1 Z" fill="#fff"/><path d="M18,7 L-12,7 L-12,10 L-18,5 L-12,0 L-12,3 L18,3 Z" fill="#fff" opacity="0.85"/>
+      <text x="0" y="30" text-anchor="middle" class="label">switch</text>
+    </g>
+
+</svg>

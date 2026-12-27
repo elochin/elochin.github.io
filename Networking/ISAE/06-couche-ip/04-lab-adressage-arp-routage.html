@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP : adressage, IP secondaires, Hub vs Switch et boucle TTL</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="03-arp-et-fragmentation.html">← ARP et fragmentation</a><span class="sep">|</span><a href="05-firewall-nat.html">Pare-feu et NAT →</a></div>
+  </nav>
+
+  <h1>TP : adressage, IP secondaires, Hub vs Switch et TTL</h1>
+
+  <p>
+    Ce TP regroupe quatre courtes manipulations indépendantes, toutes réalisables directement avec <code>ip netns</code> (nettoyez entre deux parties avec <code>sudo bash ../assets/scripts/cleanup_netns.sh</code>).
+  </p>
+
+  <h2>1. Plan d'adressage et routage statique</h2>
+  <figure>
+    <img src="../assets/img/adressage-topo.svg" alt="Topologie à 3 LAN et 2 routeurs">
+    <figcaption>Topologie créée sans adresses IP par <code>setup_adressage.sh</code> : 3 LAN + 1 lien inter-routeurs = 4 sous-réseaux.</figcaption>
+  </figure>
+
+  <div class="callout lab">
+    <strong class="label">Manipulation 1 — Adresser et router</strong>
+    <ol>
+      <li>Sur papier, définissez un plan d'adressage à partir du bloc privé <code>192.168.0.0/16</code> (ex. <code>192.168.1.0/24</code>, <code>192.168.2.0/24</code>, <code>192.168.3.0/24</code> et <code>192.168.4.0/24</code> entre <code>r1</code> et <code>r2</code>).</li>
+      <li>Déployez la topologie nue : <code>sudo bash ../assets/scripts/setup_adressage.sh</code></li>
+      <li>Configurez les adresses IP et les routes (exemples) :
+        <pre><code>sudo ip -n h1 addr add 192.168.1.10/24 dev eth0
+sudo ip -n h1 route add default via 192.168.1.1
+sudo ip -n r1 addr add 192.168.1.1/24 dev eth0
+sudo ip -n r1 addr add 192.168.2.1/24 dev eth1
+sudo ip -n r1 addr add 192.168.4.1/24 dev eth2
+sudo ip -n r1 route add 192.168.3.0/24 via 192.168.4.2
+# (compléter h2, h3, h4, h5, h6 et r2 de façon symétrique)</code></pre>
+      </li>
+      <li>Testez un <code>ping</code> entre deux LAN différents (ex. <code>h1</code> → <code>h5</code>) et capturez le trafic sur <code>r1:eth2</code> avec <code>tcpdump -nne icmp</code>.</li>
+      <li>Inspectez <code>ip route show</code> et <code>ip neigh show</code> sur <code>h1</code> et sur <code>r1</code> : comparez les deux tables.</li>
+    </ol>
+  </div>
+
+  <h2>2. Adresses IP secondaires (réseau virtuel superposé)</h2>
+  <figure>
+    <img src="../assets/img/virtuel-topo.svg" alt="Adresses IP secondaires sur une même interface">
+    <figcaption>Sous Linux moderne, plusieurs adresses IP coexistent sur une même interface sans alias <code>eth0:0</code>.</figcaption>
+  </figure>
+  <p>
+    Sur une interface déjà configurée (ex. <code>10.0.0.10/24</code>), ajoutez directement une seconde adresse IP avec <code>iproute2</code> :
+  </p>
+  <pre><code>sudo ip -n h1 addr add 192.168.1.10/24 dev eth0
+sudo ip -n h1 -br addr          # ou: sudo ip -n h1 addr show dev eth0
+sudo ip -n h1 neigh show</code></pre>
+  <p>
+    Contrairement à l'ancienne syntaxe <code>ifconfig eth0:0 ...</code>, vous ne risquez plus d'écraser l'adresse principale.
+    Observez que les deux réseaux IP partagent la même interface physique et la même table ARP (même adresse MAC).
+  </p>
+
+  <h2>3. ARP : Hub vs Switch (<code>br-hub</code> vs <code>br-sw</code>)</h2>
+  <figure>
+    <img src="../assets/img/hub-vs-switch.svg" alt="Deux topologies en étoile : hub vs switch">
+    <figcaption>Un bridge Linux avec <code>ageing_time 0</code> ne mémorise aucune MAC et se comporte comme un hub.</figcaption>
+  </figure>
+
+  <div class="callout lab">
+    <strong class="label">Manipulation 3 — Observer le filtrage MAC</strong>
+    <pre><code>sudo bash ../assets/scripts/setup_hub_switch.sh
+
+# Vérifier les caches ARP vides
+sudo ip netns exec n3 ip neigh show
+sudo ip netns exec n5 ip neigh show
+
+# Terminal 1 : écouter sur n4 (connecté au HUB)
+sudo ip netns exec n4 tcpdump -i eth0 -nne
+
+# Terminal 2 : écouter sur n6 (connecté au SWITCH)
+sudo ip netns exec n6 tcpdump -i eth0 -nne
+
+# Terminal 3 : lancer les pings vers la 3e machine de chaque LAN
+sudo ip netns exec n3 ping -c 3 10.0.0.22
+sudo ip netns exec n5 ping -c 3 10.0.1.22
+
+# Inspecter la table d'apprentissage MAC (FDB) du switch
+bridge fdb show br br-sw</code></pre>
+    <strong>Questions :</strong> quelles trames apparaissent sur <code>n4</code> (hub) vs <code>n6</code> (switch) ? Quel est le <em>premier</em> paquet capturé sur <code>n6</code> et pourquoi est-il visible malgré le switch ?
+  </div>
+
+  <h2>4. Boucle de routage et champ TTL</h2>
+  <div class="callout lab">
+    <strong class="label">Manipulation 4 — Déclencher une boucle contrôlée</strong>
+    <pre><code>sudo bash ../assets/scripts/setup_loop_ttl.sh
+
+# Terminal 1 : observer sur s1
+sudo ip netns exec s1 tcpdump -i eth0 -nn icmp
+
+# Terminal 2 : pinger la destination en boucle (192.0.2.1)
+sudo ip netns exec s1 ping -c 1 192.0.2.1</code></pre>
+    Comptez combien de fois le même paquet passe sur <code>s1:eth0</code>, observez le champ <code>ttl</code> à chaque passage, et repérez le message final <code>ICMP time exceeded in-transit</code>.
+  </div>
+
+  <footer class="page-nav">
+    <a href="03-arp-et-fragmentation.html">← ARP et fragmentation</a>
+    <a href="05-firewall-nat.html">Pare-feu et NAT →</a>
+  </footer>
+</body>
+</html>

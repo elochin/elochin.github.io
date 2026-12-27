@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP : mode connecté/non connecté et capture de trafic</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Protocoles &amp; couches</div>
+    <div><a href="02-modeles-encapsulation.html">← Modèles et encapsulation</a><span class="sep">|</span><a href="../05-paquets/01-paquets-et-delais.html">Paquets et délais →</a></div>
+  </nav>
+
+  <h1>TP : mode connecté / non connecté et capture de trafic</h1>
+
+  <p>
+    Ce TP utilise la topologie <a href="../01-intro/03-running-example.html"><code>setup_running_example.sh</code></a> et combine l'observation des services TCP/UDP avec la capture <code>tcpdump</code>.
+  </p>
+
+  <h2>Partie A — Observer TCP vs UDP avec <code>tsock</code> (ou <code>nc</code>)</h2>
+  <p>
+    Le programme pédagogique <a href="../assets/data/tsock.c"><code>tsock.c</code></a> génère des messages numérotés en TCP (par défaut) ou UDP (option <code>-u</code>).
+    Compilez-le une fois :
+  </p>
+  <pre><code>gcc -O2 -o /tmp/tsock ../assets/data/tsock.c</code></pre>
+
+  <table>
+    <thead>
+      <tr><th>Option <code>tsock</code></th><th>Rôle</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>-p port</code></td><td>Lance le <strong>puits</strong> (serveur) en écoute sur <code>port</code></td></tr>
+      <tr><td><code>-s host port</code></td><td>Lance la <strong>source</strong> (client) vers <code>host:port</code></td></tr>
+      <tr><td><code>-u</code></td><td>Utilise <strong>UDP</strong> (sans <code>-u</code>, utilise <strong>TCP</strong>)</td></tr>
+      <tr><td><code>-l N</code></td><td>Taille des données émises/lues en octets (défaut : 30)</td></tr>
+      <tr><td><code>-n N</code></td><td>Nombre de messages émis ou reçus (défaut : 10 côté source)</td></tr>
+      <tr><td><code>-d</code></td><td>Désactive l'algorithme de Nagle en TCP (<code>TCP_NODELAY</code>)</td></tr>
+      <tr><td><code>-w</code></td><td>Mode silencieux (supprime l'affichage des données)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout lab">
+    <strong class="label">Manipulations (TCP vs UDP)</strong>
+    <ol>
+      <li>Démarrez la source <strong>sans</strong> lancer le puits, d'abord en UDP puis en TCP :
+        <pre><code>sudo ip netns exec h1 /tmp/tsock -s -u 10.0.2.10 9000
+sudo ip netns exec h1 /tmp/tsock -s 10.0.2.10 9000</code></pre>
+        Quel protocole émet immédiatement sans attendre le serveur ? Quel message/erreur observez-vous avec l'autre ?
+      </li>
+      <li>Lancez maintenant un puits sur <code>h2</code>, puis la source sur <code>h1</code> en UDP puis en TCP :
+        <pre><code># Terminal 1 (h2)
+sudo ip netns exec h2 /tmp/tsock -p 9000
+# Terminal 2 (h1)
+sudo ip netns exec h1 /tmp/tsock -s 10.0.2.10 9000</code></pre>
+      </li>
+      <li>Croisez les protocoles (serveur UDP / client TCP et inversement) et concluez sur le mode de chaque protocole.</li>
+      <li><em>Optionnel sans compiler</em> : reproduisez la même expérience avec <code>nc -l -p 9000</code> (TCP) et <code>nc -u -l -p 9000</code> (UDP).</li>
+    </ol>
+  </div>
+
+  <h2>Partie B — Observer l'encapsulation sur les routeurs avec <code>tcpdump</code></h2>
+  <p>
+    Capturez le trafic simultanément sur <code>r1</code> et <code>r2</code> en affichant les en-têtes Ethernet (<code>-e</code>) pendant un <code>ping</code> entre <code>h1</code> et <code>h2</code> :
+  </p>
+  <pre><code># Terminal 1 : capture sur r1 (lien vers r2)
+sudo ip netns exec r1 tcpdump -i veth-r1-r2 -nne icmp
+
+# Terminal 2 : capture sur r2 (lien vers h2)
+sudo ip netns exec r2 tcpdump -i veth-r2-h2 -nne icmp
+
+# Terminal 3 : génération de trafic ICMP
+sudo ip netns exec h1 ping -c 4 10.0.2.10</code></pre>
+
+  <div class="callout lab">
+    <strong class="label">Questions d'observation</strong>
+    <ol>
+      <li>Entre la capture sur <code>r1</code> et celle sur <code>r2</code>, quelles adresses <strong>restent identiques</strong> ? Lesquelles <strong>changent</strong> ?</li>
+      <li>Refaites la capture avec un trafic UDP (<code>tsock -u</code>) et l'option <code>-X</code> : repérez les caractères ASCII (<code>aaaa...</code>, <code>bbbb...</code>) directement dans la charge utile du paquet.</li>
+      <li>Pourquoi la capture en mode promiscuité / <code>tcpdump</code> nécessite-t-elle des privilèges administrateur (<code>CAP_NET_RAW</code> / <code>CAP_NET_ADMIN</code>) sur un réseau réel ?</li>
+    </ol>
+  </div>
+
+  <footer class="page-nav">
+    <a href="02-modeles-encapsulation.html">← Modèles et encapsulation</a>
+    <a href="../05-paquets/01-paquets-et-delais.html">Paquets et délais →</a>
+  </footer>
+</body>
+</html>

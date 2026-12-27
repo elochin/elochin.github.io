@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="820" height="250" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <text x="410" y="24" text-anchor="middle" class="title">Encapsulation successive des en-têtes à travers les couches</text>
+
+  <!-- App -->
+  <text x="24" y="64" class="label">Application</text>
+  <rect x="330" y="45" width="320" height="30" rx="4" fill="#e6f4fa" stroke="#0077b6"/>
+  <text x="490" y="64" text-anchor="middle" class="mono-blue">Données applicatives (SDU / ADU)</text>
+
+  <!-- Transport -->
+  <text x="24" y="106" class="label">Transport (TCP/UDP)</text>
+  <rect x="250" y="87" width="80" height="30" rx="4" fill="#0096c7"/>
+  <text x="290" y="106" text-anchor="middle" class="white" font-size="10.5">En-tête L4</text>
+  <rect x="330" y="87" width="320" height="30" rx="4" fill="#e6f4fa" stroke="#0077b6"/>
+  <text x="490" y="106" text-anchor="middle" class="mono-blue">Données applicatives (segment / datagramme UDP)</text>
+
+  <!-- Network -->
+  <text x="24" y="148" class="label">Réseau (IP)</text>
+  <rect x="170" y="129" width="80" height="30" rx="4" fill="#0077b6"/>
+  <text x="210" y="148" text-anchor="middle" class="white" font-size="10.5">En-tête IP</text>
+  <rect x="250" y="129" width="80" height="30" rx="4" fill="#0096c7"/>
+  <text x="290" y="148" text-anchor="middle" class="white" font-size="10.5">En-tête L4</text>
+  <rect x="330" y="129" width="320" height="30" rx="4" fill="#e6f4fa" stroke="#0077b6"/>
+  <text x="490" y="148" text-anchor="middle" class="mono-blue">Paquet / datagramme IP</text>
+
+  <!-- Link -->
+  <text x="24" y="190" class="label">Liaison (Ethernet)</text>
+  <rect x="90" y="171" width="80" height="30" rx="4" fill="#0d9488"/>
+  <text x="130" y="190" text-anchor="middle" class="white" font-size="10.5">En-tête L2</text>
+  <rect x="170" y="171" width="80" height="30" rx="4" fill="#0077b6"/>
+  <text x="210" y="190" text-anchor="middle" class="white" font-size="10.5">En-tête IP</text>
+  <rect x="250" y="171" width="80" height="30" rx="4" fill="#0096c7"/>
+  <text x="290" y="190" text-anchor="middle" class="white" font-size="10.5">En-tête L4</text>
+  <rect x="330" y="171" width="320" height="30" rx="4" fill="#e6f4fa" stroke="#0077b6"/>
+  <text x="490" y="190" text-anchor="middle" class="mono-blue">Charge utile Ethernet (≤ 1 500 o)</text>
+  <rect x="650" y="171" width="54" height="30" rx="4" fill="#475569"/>
+  <text x="677" y="190" text-anchor="middle" class="white" font-size="10.5">FCS</text>
+
+  <text x="410" y="228" text-anchor="middle" class="sub">En réception, chaque couche effectue l’opération inverse : la décapsulation (vérification puis retrait de son en-tête)</text>
+
+</svg>

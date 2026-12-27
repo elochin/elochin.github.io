@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP : expérimenter la congestion (tc + iperf3)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="07-ipv4-vers-ipv6.html">← Transition IPv6</a><span class="sep">|</span><a href="../index.html">Sommaire</a></div>
+  </nav>
+
+  <h1>TP : expérimenter la congestion avec <code>tc</code> et <code>iperf3</code></h1>
+
+  <p>
+    Ce TP illustre concrètement le débordement de file d'attente (<em>tail-drop</em>) lorsqu'un lien partagé devient un goulot d'étranglement.
+    Deux sources UDP (<code>n2</code>, <code>n3</code>, accès 10 Mbit/s / 1 ms) envoient simultanément du trafic vers <code>n4</code> à travers un routeur <code>r1</code> dont le lien de sortie est bridé à <strong>1 Mbit/s / 10 ms</strong> avec une file limitée à <strong>10 paquets</strong>.
+  </p>
+
+  <figure>
+    <img src="../assets/img/congestion-topo.svg" alt="Topologie de congestion n2, n3 -> r1 -> n4">
+    <figcaption>Topologie créée par <code>setup_congestion.sh</code> avec limitation TBF + netem (<code>limit 10</code> paquets) sur <code>r1:eth2</code>.</figcaption>
+  </figure>
+
+  <h2>1. Contrôle de trafic Linux (<code>tc</code>)</h2>
+  <p>
+    Le sous-système <strong>Traffic Control</strong> (<code>tc</code>, documentation man : <code>man tc</code>, <code>man tc-netem</code>, <code>man tc-tbf</code>) permet de façonner le débit, d'injecter un délai et de borner la file d'attente.
+    Dans le script fourni, la sortie <code>r1:eth2</code> utilise un jeton <code>tbf</code> à 1 Mbit/s suivi d'une file <code>netem delay 10ms limit 10</code> (file FIFO limitée à 10 paquets, équivalente à <code>pfifo limit 10</code>).
+  </p>
+
+  <div class="callout lab">
+    <strong class="label">Manipulation — Deux flux UDP en compétition</strong>
+    <pre><code># 1. Créer la topologie
+sudo bash ../assets/scripts/setup_congestion.sh
+
+# 2. Démarrer deux serveurs iperf3 sur n4 (ports distincts !)
+sudo ip netns exec n4 iperf3 -s -p 5201 -i 1 &amp;
+sudo ip netns exec n4 iperf3 -s -p 5202 -i 1 &amp;
+
+# 3. Lancer le 1er flux UDP (800 kbit/s) depuis n2 pendant 30 s
+sudo ip netns exec n2 iperf3 -c 10.0.2.10 -p 5201 -u -b 800k -t 30 &amp;
+
+# 4. Attendre 10 s, puis lancer le 2e flux UDP (800 kbit/s) depuis n3
+sleep 10
+sudo ip netns exec n3 iperf3 -c 10.0.2.10 -p 5202 -u -b 800k -t 20
+
+# 5. Inspecter les compteurs de paquets rejetés (dropped) sur le routeur
+sudo ip netns exec r1 tc -s qdisc show dev eth2</code></pre>
+  </div>
+
+  <h2>2. Questions d'analyse</h2>
+  <ol>
+    <li>Pendant les 10 premières secondes (un seul flux à 800 kbit/s sur un lien à 1 Mbit/s), observez-vous des pertes ?</li>
+    <li>Lorsque le second flux démarre (demande cumulée : 1,6 Mbit/s &gt; 1 Mbit/s), qu'advient-il du débit reçu, de la gigue (<em>jitter</em>) et du taux de perte côté <code>n4</code> ?</li>
+    <li>Comparez le nombre de paquets <code>dropped</code> rapporté par <code>tc -s qdisc show dev eth2</code> avec les pertes mesurées par <code>iperf3</code>.</li>
+    <li><em>Pour aller plus loin :</em> remplacez le trafic UDP par deux flux <strong>TCP</strong> (sans <code>-u</code>) et observez comment le contrôle de congestion de TCP réduit automatiquement le débit pour partager le lien !</li>
+  </ol>
+
+  <footer class="page-nav">
+    <a href="07-ipv4-vers-ipv6.html">← Transition IPv6</a>
+    <a href="../index.html">Sommaire général</a>
+  </footer>
+</body>
+</html>

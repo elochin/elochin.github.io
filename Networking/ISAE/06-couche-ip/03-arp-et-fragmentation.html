@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARP, passerelle par défaut et fragmentation</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="02-transfert-et-topologie.html">← Transfert et topologies</a><span class="sep">|</span><a href="04-lab-adressage-arp-routage.html">TP adressage &amp; ARP →</a></div>
+  </nav>
+
+  <h1>ARP, passerelle par défaut et fragmentation</h1>
+
+  <h2>1. Pourquoi indiquer l'adresse IP source ?</h2>
+  <p>
+    La couche IP fonctionne en mode <strong>non connecté</strong> : aucun circuit n'est réservé à l'avance et les paquets aller/retour peuvent suivre des chemins différents.
+    L'adresse IP source est donc indispensable dans chaque paquet afin que le destinataire sache à qui adresser sa réponse (et pour que les routeurs puissent renvoyer des messages d'erreur ICMP).
+  </p>
+
+  <h2>2. Rôle d'ARP (<a href="https://www.rfc-editor.org/info/rfc826">RFC 826</a>) et de la passerelle par défaut</h2>
+  <p>
+    Supposons qu'une machine <code>132.227.1.1/16</code> veuille joindre un serveur distant <code>192.93.254.85</code> :
+  </p>
+  <ol>
+    <li>Elle applique son masque <code>/16</code> à la destination → <code>192.93.0.0 ≠ 132.227.0.0</code> : le serveur est sur un <strong>réseau distant</strong>.</li>
+    <li>Elle consulte sa table de routage (<code>ip route show</code>) et trouve sa <strong>passerelle par défaut</strong>, par exemple <code>132.227.1.254</code> (qui, elle, se trouve bien sur le même lien local <code>132.227.0.0/16</code>).</li>
+    <li>Pour construire la trame Ethernet, elle a besoin de l'<strong>adresse MAC</strong> de cette passerelle : si elle n'est pas encore en cache, elle diffuse une requête <strong>ARP Request</strong> (<em>« qui a l'IP 132.227.1.254 ? »</em>) en broadcast Ethernet (<code>ff:ff:ff:ff:ff:ff</code>).</li>
+    <li>La passerelle répond en unicast (<strong>ARP Reply</strong>) avec son adresse MAC, aussitôt mémorisée dans le <strong>cache ARP</strong> (consultable via <code>ip neigh show</code> ou <code>arp -a</code>).</li>
+    <li>La trame part alors avec :
+      <ul>
+        <li><strong>IP source</strong> : <code>132.227.1.1</code> · <strong>IP destination</strong> : <code>192.93.254.85</code> (portée <em>bout-en-bout</em>)</li>
+        <li><strong>MAC source</strong> : celle de l'émetteur · <strong>MAC destination</strong> : celle de la passerelle (portée <em>lien local</em>)</li>
+      </ul>
+    </li>
+  </ol>
+  <p>
+    À chaque routeur traversé, l'en-tête Ethernet est entièrement réécrit (nouvelles adresses MAC du prochain lien), tandis que les adresses IP restent inchangées (hors NAT).
+    <em>En IPv6</em>, ARP est remplacé par <strong>NDP</strong> (<em>Neighbor Discovery Protocol</em>, <a href="https://www.rfc-editor.org/info/rfc4861">RFC 4861</a>), qui s'appuie sur ICMPv6 et utilise le multicast plutôt que le broadcast.
+  </p>
+
+  <h2>3. MTU, fragmentation et réassemblage</h2>
+  <p>
+    Chaque technologie de lien impose une taille maximale de données appelée <strong>MTU</strong> (<em>Maximum Transmission Unit</em>) — typiquement <strong>1 500 octets</strong> sur Ethernet.
+    Lorsqu'un paquet IPv4 dépasse le MTU du lien suivant :
+  </p>
+  <ul>
+    <li>Si le bit <strong>DF</strong> (<em>Don't Fragment</em>) est à <code>0</code>, le routeur <strong>fragmente</strong> le paquet en morceaux plus petits (champs <em>Identification</em>, <em>MF</em> et <em>Fragment Offset</em>). Le réassemblage n'a lieu qu'à la destination finale.</li>
+    <li>Si le bit <strong>DF</strong> est à <code>1</code> (comportement dominant aujourd'hui avec la découverte du MTU de chemin, <strong>PMTUD</strong>, RFC 1191 / 8899), le routeur détruit le paquet et renvoie un message ICMP <em>Fragmentation Needed</em> (type 3, code 4) avec le MTU admissible afin que la source réduise sa taille d'envoi.</li>
+    <li><strong>En IPv6</strong>, les routeurs ne fragmentent <strong>jamais</strong> : seule la source peut fragmenter (via un en-tête d'extension), et un paquet trop grand déclenche un message ICMPv6 <em>Packet Too Big</em>.</li>
+  </ul>
+
+  <h2>4. Modèle <em>best-effort</em> et causes de pertes</h2>
+  <p>
+    La couche IP fournit un service <strong><em>best-effort</em></strong> : pas d'accusé de réception, pas de retransmission, pas de garantie d'ordre.
+    La fiabilité est déléguée aux couches supérieures (TCP, QUIC, ou codes correcteurs / à effacement <em>FEC</em> pour certains flux temps réel ou liens mobiles/satellites).
+    Sur les réseaux filaires modernes, la cause largement majoritaire des pertes de paquets est le <strong>débordement de file d'attente</strong> dans un routeur congestionné (<em>goulot d'étranglement</em>), bien plus que les erreurs de transmission sur le câble.
+  </p>
+
+  <footer class="page-nav">
+    <a href="02-transfert-et-topologie.html">← Transfert et topologies</a>
+    <a href="04-lab-adressage-arp-routage.html">TP adressage &amp; ARP →</a>
+  </footer>
+</body>
+</html>

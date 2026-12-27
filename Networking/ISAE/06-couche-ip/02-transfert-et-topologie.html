@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transfert de datagrammes, topologies et boucles TTL</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="01-adressage-ipv4.html">← Adressage IPv4</a><span class="sep">|</span><a href="03-arp-et-fragmentation.html">ARP et fragmentation →</a></div>
+  </nav>
+
+  <h1>Transfert de datagrammes, topologies et champ TTL</h1>
+
+  <h2>1. Transfert sans état (<em>datagram forwarding</em>)</h2>
+  <p>
+    Lorsqu'un datagramme IP arrive sur un routeur, celui-ci examine l'<strong>adresse de destination</strong> dans sa <strong>table de routage</strong> pour déterminer le <strong>prochain saut</strong> (<em>next hop</em>) et l'interface de sortie (en appliquant la règle du <em>plus long préfixe correspondant</em>).
+  </p>
+
+  <figure>
+    <img src="../assets/img/forwarding-topo.svg" alt="Topologie A, C, S1, S2, D, E, B avec interfaces numérotées">
+    <figcaption>Topologie de transfert entre deux routeurs S1 et S2 (figure recréée, absente de la version originale).</figcaption>
+  </figure>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Table de S1 (par interface)</h3>
+      <table>
+        <thead><tr><th>Destination</th><th>Next hop</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>interface 0</td></tr>
+          <tr><td>C</td><td>interface 1</td></tr>
+          <tr><td>B, D, E</td><td>interface 2 (→ S2)</td></tr>
+          <tr><td><strong>0.0.0.0/0</strong> (défaut)</td><td>interface 2 (→ S2)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Table de S2 (par interface)</h3>
+      <table>
+        <thead><tr><th>Destination</th><th>Next hop</th></tr></thead>
+        <tbody>
+          <tr><td>A, C</td><td>interface 0 (→ S1)</td></tr>
+          <tr><td>D</td><td>interface 1</td></tr>
+          <tr><td>E</td><td>interface 2</td></tr>
+          <tr><td>B</td><td>interface 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p>
+    Ce transfert est dit <strong>sans état</strong> (<em>stateless</em>) : le routeur ne mémorise aucune information sur les connexions en cours, comme le résume la <a href="https://www.rfc-editor.org/info/rfc1122">RFC 1122</a> :
+    <em>« To improve robustness of the communication system, gateways are designed to be stateless, forwarding each IP datagram independently of other datagrams. »</em>
+    En cas de panne d'un routeur intermédiaire, les paquets suivants peuvent contourner la panne via un autre chemin.
+    À l'inverse, les architectures à commutation d'étiquettes (ex. <strong>MPLS</strong>, <a href="https://www.rfc-editor.org/info/rfc3031">RFC 3031</a>, ou le routage par segments <em>Segment Routing</em>) s'appuient sur des labels pour contrôler explicitement les chemins dans le cœur d'opérateur.
+  </p>
+
+  <h2>2. Topologies en arbre vs topologies redondantes</h2>
+  <p>
+    Une topologie sans cycle (un <strong>arbre</strong>) offre un chemin unique entre chaque paire de nœuds : le routage est simple, mais la panne d'un seul lien coupe le réseau en deux.
+    Les réseaux IP réels introduisent donc de la <strong>redondance</strong> (chemins multiples), ce qui impose des mécanismes de choix de route et de bascule en cas de panne :
+  </p>
+
+  <figure>
+    <img src="../assets/img/redundant-topology.svg" alt="Topologie redondante en losange">
+    <figcaption>Topologie redondante : deux chemins valides existent entre A et B via S2 ou S3.</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Niveau 2 (Ethernet)</strong> : les switches commutés peuvent être câblés de façon redondante, mais utilisent un protocole comme <strong>STP / RSTP</strong> (IEEE 802.1D / 802.1w) pour bloquer les liens créant des boucles et maintenir un arbre actif logique (les boucles de couche 2 sont fatales faute de champ TTL dans Ethernet).</li>
+    <li><strong>Niveau 3 (IP)</strong> : les protocoles de routage dynamique (OSPF, IS-IS, BGP) exploitent les chemins multiples. Pour assurer la redondance de la passerelle par défaut d'un LAN, on utilise notamment <strong>VRRP v3</strong> (<a href="https://www.rfc-editor.org/info/rfc9568">RFC 9568</a>, 2024, successeur des RFC 5798 et 3768).</li>
+  </ul>
+
+  <h2>3. Boucles de routage et champ TTL</h2>
+  <p>
+    Dans une topologie redondante, une erreur de configuration ou un délai de convergence après une panne peut créer une <strong>boucle de routage</strong> : un paquet tourne en rond indéfiniment entre plusieurs routeurs.
+  </p>
+
+  <figure>
+    <img src="../assets/img/routing-loop.svg" alt="Boucle de routage S1-S2-S4-S3 et décrémentation du TTL">
+    <figcaption>Chaque routeur décrémente le TTL de 1 ; lorsqu'il atteint 0, le paquet est détruit et un message ICMP Time Exceeded est renvoyé.</figcaption>
+  </figure>
+
+  <p>
+    Le champ <strong>TTL</strong> (8 bits en IPv4, <em>Hop Limit</em> en IPv6) évite la saturation infinie du réseau : chaque routeur traversé le décrémente de 1 (valeur initiale usuelle : 64 sous Linux/macOS, 128 sous Windows).
+    Lorsque le TTL tombe à <code>0</code>, le routeur détruit le paquet et envoie à la source un message <strong>ICMP Time Exceeded (type 11)</strong>.
+    C'est exactement ce mécanisme qu'exploite la commande <code>traceroute</code> pour découvrir un à un tous les routeurs du chemin.
+  </p>
+
+  <footer class="page-nav">
+    <a href="01-adressage-ipv4.html">← Adressage IPv4</a>
+    <a href="03-arp-et-fragmentation.html">ARP et fragmentation →</a>
+  </footer>
+</body>
+</html>

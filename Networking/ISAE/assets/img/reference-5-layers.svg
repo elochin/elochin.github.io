@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 250" width="540" height="250" role="img">
+  <rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .sub { font-size: 11px; fill: #475569; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+  </style>
+
+  <text x="270" y="24" text-anchor="middle" class="title">Modèle de référence à cinq couches</text>
+
+  <rect x="40" y="42" width="230" height="32" rx="4" fill="#0077b6"/>
+  <text x="155" y="63" text-anchor="middle" class="white">Application</text>
+
+  <rect x="40" y="78" width="230" height="32" rx="4" fill="#0096c7"/>
+  <text x="155" y="99" text-anchor="middle" class="white">Transport</text>
+
+  <rect x="40" y="114" width="230" height="32" rx="4" fill="#00b4d8"/>
+  <text x="155" y="135" text-anchor="middle" class="white">Réseau</text>
+
+  <rect x="40" y="150" width="230" height="32" rx="4" fill="#0d9488"/>
+  <text x="155" y="171" text-anchor="middle" class="white">Liaison</text>
+
+  <rect x="40" y="186" width="230" height="32" rx="4" fill="#475569"/>
+  <text x="155" y="207" text-anchor="middle" class="white">Physique</text>
+
+  <rect x="135" y="222" width="365" height="10" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+  <text x="385" y="244" text-anchor="middle" class="sub">Support physique de transmission</text>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="880" height="260" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <defs>
+    <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#0077b6"/>
+    </marker>
+  </defs>
+  <text x="440" y="24" text-anchor="middle" class="title">Exemple compagnon : communication client → serveur à travers Internet</text>
+
+  <!-- Client box -->
+  <rect x="24" y="68" width="176" height="145" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="112" y="88" text-anchor="middle" class="label">Client (hôte domestique)</text>
+  <rect x="38" y="98" width="148" height="24" rx="4" fill="#0077b6"/>
+  <text x="112" y="114" text-anchor="middle" class="white" font-size="11">Navigateur / curl (HTTP)</text>
+  <rect x="38" y="126" width="148" height="24" rx="4" fill="#0096c7"/>
+  <text x="112" y="142" text-anchor="middle" class="white" font-size="11">TCP / UDP</text>
+  <rect x="38" y="154" width="148" height="24" rx="4" fill="#00b4d8"/>
+  <text x="112" y="170" text-anchor="middle" class="white" font-size="11">IPv4 / IPv6</text>
+  <rect x="38" y="182" width="148" height="22" rx="4" fill="#0d9488"/>
+  <text x="112" y="197" text-anchor="middle" class="white" font-size="10.5">Ethernet / Wi-Fi</text>
+
+  <!-- Home router -->
+  <line x1="200" y1="145" x2="262" y2="145" class="link"/>
+  
+    <g transform="translate(290,145)">
+      <ellipse cx="0" cy="8" rx="28" ry="12" fill="#005582"/>
+      <rect x="-28" y="-8" width="56" height="16" fill="#0077b6"/>
+      <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#0096c7" stroke="#005582" stroke-width="1"/>
+      <path d="M-12,-10 L-4,-10 L-4,-13 L1,-8 L-4,-3 L-4,-6 L-12,-6 Z" fill="#fff" transform="rotate(-15)"/>
+      <path d="M12,-6 L4,-6 L4,-3 L-1,-8 L4,-13 L4,-10 L12,-10 Z" fill="#fff" transform="rotate(-15)"/>
+      <text x="0" y="34" text-anchor="middle" class="label">Box / NAT (R1)</text>
+    </g>
+
+  <!-- Internet cloud -->
+  <line x1="318" y1="145" x2="365" y2="145" class="link"/>
+  <path d="M375,165 C355,165 352,130 378,124 C382,95 426,86 448,104 C468,84 514,94 518,122 C545,126 544,165 518,168 C510,185 385,185 375,165 Z"
+        fill="#e6f4fa" stroke="#0077b6" stroke-width="2"/>
+  <text x="446" y="136" text-anchor="middle" class="title" font-size="14">Internet</text>
+  <text x="446" y="154" text-anchor="middle" class="sub">(routeurs IP interconnectés)</text>
+
+  <!-- Firewall / Edge router -->
+  <line x1="538" y1="145" x2="588" y2="145" class="link"/>
+  <rect x="588" y="114" width="22" height="62" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+  <line x1="588" y1="129" x2="610" y2="129" stroke="#fecaca" stroke-width="1.2"/>
+  <line x1="588" y1="145" x2="610" y2="145" stroke="#fecaca" stroke-width="1.2"/>
+  <line x1="588" y1="161" x2="610" y2="161" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="599" y="196" text-anchor="middle" class="label">Pare-feu</text>
+
+  
+    <g transform="translate(662,145)">
+      <ellipse cx="0" cy="8" rx="28" ry="12" fill="#005582"/>
+      <rect x="-28" y="-8" width="56" height="16" fill="#0077b6"/>
+      <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#0096c7" stroke="#005582" stroke-width="1"/>
+      <path d="M-12,-10 L-4,-10 L-4,-13 L1,-8 L-4,-3 L-4,-6 L-12,-6 Z" fill="#fff" transform="rotate(-15)"/>
+      <path d="M12,-6 L4,-6 L4,-3 L-1,-8 L4,-13 L4,-10 L12,-10 Z" fill="#fff" transform="rotate(-15)"/>
+      <text x="0" y="34" text-anchor="middle" class="label">Routeur (R2)</text>
+    </g>
+  <line x1="610" y1="145" x2="634" y2="145" class="link"/>
+
+  <!-- LAN & Servers -->
+  <line x1="690" y1="145" x2="732" y2="145" class="link"/>
+  <line x1="732" y1="95" x2="732" y2="195" stroke="#334155" stroke-width="3"/>
+  <line x1="732" y1="95" x2="782" y2="95" class="link"/>
+  <line x1="732" y1="195" x2="782" y2="195" class="link"/>
+  
+        <g transform="translate(812,95)">
+          <rect x="-18" y="-24" width="36" height="44" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="-13" y="-17" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="-7" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="3" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <circle cx="9" cy="14" r="2.2" fill="#22c55e"/>
+          <text x="0" y="36" text-anchor="middle" class="label">www (HTTP)</text>
+        </g>
+  
+        <g transform="translate(812,195)">
+          <rect x="-18" y="-24" width="36" height="44" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="-13" y="-17" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="-7" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="3" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <circle cx="9" cy="14" r="2.2" fill="#22c55e"/>
+          <text x="0" y="36" text-anchor="middle" class="label">DNS / Mail</text>
+        </g>
+
+  <path d="M112,56 Q446,32 790,56" fill="none" stroke="#0077b6" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrB)"/>
+  <text x="446" y="47" text-anchor="middle" class="mono-blue">Paquets IP bout-en-bout (adresses IP source / destination)</text>
+  <text x="446" y="236" text-anchor="middle" class="sub">Réseau domestique (privé) — Réseaux d’opérateurs (public) — Réseau d’entreprise / campus (DMZ + LAN)</text>
+
+</svg>

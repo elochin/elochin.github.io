@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modèles de référence et encapsulation</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Protocoles &amp; couches</div>
+    <div><a href="01-protocole-service.html">← Protocole et service</a><span class="sep">|</span><a href="03-lab-mode-et-capture.html">TP mode &amp; capture →</a></div>
+  </nav>
+
+  <h1>Modèles de référence et encapsulation</h1>
+
+  <p>
+    Les réseaux sont structurés en couches indépendantes : chaque couche utilise le service de la couche inférieure et ajoute ses propres informations de contrôle.
+    On rencontre deux modèles de référence : le modèle <strong>TCP/IP</strong> (4 ou 5 couches, utilisé en pratique sur Internet) et le modèle <strong>OSI</strong> (7 couches, utile pour la terminologie « couche 2 / couche 3 / couche 4 »).
+  </p>
+
+  <figure>
+    <img src="../assets/img/reference-5-layers.svg" alt="Modèle de référence en cinq couches" style="max-width: 540px;">
+    <figcaption>Modèle à cinq couches.</figcaption>
+  </figure>
+
+  <h2>1. Les cinq couches et leurs unités de données</h2>
+  <table>
+    <thead>
+      <tr><th>Couche</th><th>Rôle principal</th><th>Unité de données</th><th>Exemples</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>5. Application</strong></td><td>Logique et format des échanges applicatifs</td><td>ADU / SDU (message)</td><td>HTTP, DNS, SMTP, SSH</td></tr>
+      <tr><td><strong>4. Transport</strong></td><td>Communication processus à processus, fiabilité optionnelle, contrôle de congestion</td><td><strong>Segment</strong> (TCP) / <strong>Datagramme UDP</strong></td><td>TCP, UDP, QUIC</td></tr>
+      <tr><td><strong>3. Réseau (Internet)</strong></td><td>Adressage logique global et acheminement multi-sauts</td><td><strong>Paquet</strong> / <strong>Datagramme IP</strong></td><td>IPv4, IPv6, ICMP</td></tr>
+      <tr><td><strong>2. Liaison</strong></td><td>Transfert entre hôtes partageant un même lien local</td><td><strong>Trame</strong> (<em>frame</em>)</td><td>Ethernet, Wi-Fi (802.11)</td></tr>
+      <tr><td><strong>1. Physique</strong></td><td>Transmission des bits sur le support (cuivre, fibre, radio)</td><td><strong>Bit</strong></td><td>1000BASE-T, fibre optique</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Comparaison TCP/IP (4 couches) vs OSI (7 couches)</h2>
+  <p>
+    Le modèle TCP/IP regroupe Physique et Liaison en une seule couche « Accès réseau » (car changer de support physique implique généralement de changer de couche liaison).
+    Le modèle OSI ajoute entre Transport et Application deux couches rarement séparées en pratique aujourd'hui :
+    <strong>Session</strong> (synchronisation et gestion de dialogues) et <strong>Présentation</strong> (encodage des caractères, compression, chiffrement — désormais assurés directement dans l'application ou TLS).
+  </p>
+
+  <figure>
+    <img src="../assets/img/osi-vs-tcpip.svg" alt="Comparaison des modèles OSI et TCP/IP">
+    <figcaption>Modèle OSI (7 couches) et équipement intermédiaire de couche 3.</figcaption>
+  </figure>
+
+  <h2>3. L'encapsulation</h2>
+  <p>
+    Lorsqu'une donnée descend la pile protocolaire de l'émetteur, chaque couche ajoute son propre <strong>en-tête</strong> (et parfois un suffixe, comme le FCS Ethernet) autour des données reçues de la couche supérieure : c'est l'<strong>encapsulation</strong>.
+    À l'arrivée, le récepteur effectue l'opération inverse (<strong>décapsulation</strong>).
+  </p>
+
+  <figure>
+    <img src="../assets/img/encapsulation-layers.svg" alt="Schéma statique de l'encapsulation">
+    <figcaption>Empilement des en-têtes lors de l'émission d'une donnée applicative.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../assets/img/layers_animated.gif" alt="Animation de l'encapsulation protocolaire" style="max-width: 660px;">
+    <figcaption>Animation : traversée des couches de la couche application jusqu'au support physique.</figcaption>
+  </figure>
+
+  <footer class="page-nav">
+    <a href="01-protocole-service.html">← Protocole et service</a>
+    <a href="03-lab-mode-et-capture.html">TP mode &amp; capture →</a>
+  </footer>
+</body>
+</html>

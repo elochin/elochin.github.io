@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capture de trafic : tcpdump, tshark et Wireshark</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Outils réseau</div>
+    <div><a href="02-dns-http.html">← DNS et <code>curl</code></a><span class="sep">|</span><a href="../03-dns-http/01-resolution-noms.html">Résolution des noms →</a></div>
+  </nav>
+
+  <h1>Capture de trafic : <code>tcpdump</code>, <code>tshark</code> et Wireshark</h1>
+
+  <p>
+    Ces trois outils capturent et analysent les trames transitant par une interface réseau.
+    <strong><code>tcpdump</code></strong> est léger, universel et parfait pour l'inspection directe en terminal (en particulier dans les namespaces <code>ip netns</code>).
+    <strong>Wireshark</strong> (interface graphique) et <strong><code>tshark</code></strong> (son équivalent CLI) fournissent des <em>dissecteurs</em> très complets pour décoder automatiquement de nombreux protocoles et inspecter des traces <code>.pcap</code> / <code>.pcapng</code>.
+  </p>
+
+  <div class="callout warning">
+    <strong class="label">Attention aux automatismes des dissecteurs</strong>
+    Wireshark / <code>tshark</code> ajoutent des interprétations pratiques (numéros de séquence relatifs, réassemblage automatique, alertes « TCP Retransmission » ou erreurs de checksum dues au <em>checksum offloading</em> matériel).
+    Gardez un esprit critique face aux heuristiques automatiques : voir par exemple <a href="http://www.packetu.com/2014/12/27/dont-let-wiresharks-assumptions-mislead-troubleshooting/">Don't Let Wireshark's Assumptions Mislead Your Troubleshooting</a>.
+    Notez également que les options de ligne de commande de <code>tshark</code> diffèrent de celles de <code>tcpdump</code>.
+  </div>
+
+  <h2>Options essentielles de <code>tcpdump</code></h2>
+  <table>
+    <thead>
+      <tr><th>Option</th><th>Rôle</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>-i &lt;if&gt;</code> / <code>-i any</code></td><td>Interface à écouter (<code>-D</code> liste les interfaces disponibles).</td></tr>
+      <tr><td><code>-n</code> / <code>-nn</code></td><td>Ne résout pas les noms d'hôtes (<code>-n</code>) ni les noms de ports (<code>-nn</code>).</td></tr>
+      <tr><td><code>-e</code></td><td>Affiche l'en-tête liaison (adresses MAC source/destination, EtherType).</td></tr>
+      <tr><td><code>-l</code></td><td>Vide le tampon à chaque ligne (utile si la sortie est redirigée / pipée).</td></tr>
+      <tr><td><code>-X</code> / <code>-XX</code></td><td>Affiche le contenu en hexadécimal et ASCII (<code>-XX</code> inclut l'en-tête Ethernet).</td></tr>
+      <tr><td><code>-S</code></td><td>Affiche les numéros de séquence TCP en valeur absolue.</td></tr>
+      <tr><td><code>-c N</code></td><td>Arrête après <em>N</em> paquets capturés.</td></tr>
+      <tr><td><code>-w fichier.pcap</code> / <code>-r fichier.pcap</code></td><td>Sauvegarde / relit une capture au format pcap (ouvrable ensuite dans Wireshark).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Filtres de capture BPF (<code>tcpdump</code>)</h2>
+  <p>
+    Les filtres combinent des primitives de type (<code>host</code>, <code>net</code>, <code>port</code>), de direction (<code>src</code>, <code>dst</code>) et de protocole (<code>tcp</code>, <code>udp</code>, <code>icmp</code>, <code>icmp6</code>, <code>arp</code>) :
+  </p>
+  <pre><code>sudo ip netns exec r1 tcpdump -i veth-r1-r2 -nne icmp
+sudo ip netns exec r1 tcpdump -i any -nn "udp and port 53"
+sudo ip netns exec r1 tcpdump -i veth-r1-h1 -nn "net 10.0.0.0/24"
+sudo ip netns exec r1 tcpdump -i veth-r1-h1 -nnXS -c 5 -w capture.pcap</code></pre>
+
+  <p>
+    Pour une analyse graphique hors ligne sous Wireshark : capturez avec <code>tcpdump -w trace.pcap</code>, puis ouvrez <code>trace.pcap</code> sans privilèges root.
+    Avec <code>tshark</code>, les filtres d'affichage s'indiquent avec <code>-Y</code> (ex. <code>tshark -r trace.pcap -Y "http || dns"</code>).
+  </p>
+
+  <footer class="page-nav">
+    <a href="02-dns-http.html">← DNS et <code>curl</code></a>
+    <a href="../03-dns-http/01-resolution-noms.html">Résolution des noms →</a>
+  </footer>
+</body>
+</html>

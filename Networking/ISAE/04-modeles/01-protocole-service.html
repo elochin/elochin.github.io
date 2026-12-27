@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protocole et service (synthèse)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Protocoles &amp; couches</div>
+    <div><a href="../03-dns-http/02-http-netcat.html">← HTTP avec <code>nc</code></a><span class="sep">|</span><a href="02-modeles-encapsulation.html">Modèles et encapsulation →</a></div>
+  </nav>
+
+  <h1>Protocole et service (synthèse)</h1>
+
+  <p>
+    Cette page condense les notions essentielles des anciennes sections <em>IntroductionPS</em>, <em>Protocole et service</em> (ITU-T X.200) et <em>Réaliser une communication protocolaire</em>, sans le formalisme lourd des diagrammes de primitives.
+  </p>
+
+  <h2>1. Protocole vs Service</h2>
+  <p>
+    Analogie postale : la Poste définit des <strong>règles</strong> d'échange (format d'enveloppe, emplacement de l'adresse et du timbre) : c'est un <strong>protocole</strong>.
+    Elle propose différents niveaux de qualité (courrier standard, suivi, recommandé avec accusé de réception) : ce sont des <strong>services</strong>.
+  </p>
+  <ul>
+    <li><strong>Protocole</strong> : ensemble des règles (format des messages, ordre des échanges, gestion des erreurs) permettant à deux entités de <em>même niveau</em> (ex. IP sur A ↔ IP sur B) de dialoguer.</li>
+    <li><strong>Service</strong> : ensemble des garanties qu'une couche offre à la couche <em>supérieure</em> (ex. livraison fiable ou <em>best-effort</em>, préservation de l'ordre ou non).</li>
+  </ul>
+  <p>
+    Une application communique en ouvrant un point d'extrémité appelé <strong>socket</strong>, identifié par une adresse IP, un protocole de transport et un numéro de port.
+  </p>
+
+  <h2>2. Deux modes et quatre propriétés clés</h2>
+  <table>
+    <thead>
+      <tr><th>Propriété</th><th>Service sans connexion (ex. IP, UDP)</th><th>Service orienté connexion (ex. TCP)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Établissement</strong></td>
+        <td>Aucun : les données partent immédiatement</td>
+        <td>Oui : poignée de main préalable (3 phases : ouverture, transfert, fermeture)</td>
+      </tr>
+      <tr>
+        <td><strong>Fiabilité</strong></td>
+        <td>Généralement non fiable (<em>best-effort</em>) : perte, duplication, erreur ou déséquencement possibles</td>
+        <td>Possible (ex. TCP : accusés de réception, retransmission, remise en ordre)</td>
+      </tr>
+      <tr>
+        <td><strong>Découpage des données</strong></td>
+        <td><strong>Mode message</strong> (chaque envoi = un datagramme distinct)</td>
+        <td><strong>Mode flot</strong> (<em>bytestream</em> continu sans frontières de messages) ou mode message (SCTP)</td>
+      </tr>
+      <tr>
+        <td><strong>Fermeture</strong></td>
+        <td>Aucune phase de fermeture</td>
+        <td><strong>Gracieuse</strong> (chaque sens fermé proprement, pas de perte) ou <strong>brusque</strong> (perte possible de données en transit)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong class="label">Attention à une confusion fréquente</strong>
+    Un service orienté connexion n'est <em>pas automatiquement fiable</em>, et TCP ne garantit la livraison complète de toutes les données que si la connexion se termine <strong>gracieusement</strong> (pas de coupure réseau ni de reset brutal).
+    En mode flot (TCP), l'application doit elle-même délimiter ses messages (ex. longueur explicite ou <code>\r\n\r\n</code> en HTTP).
+  </div>
+
+  <footer class="page-nav">
+    <a href="../03-dns-http/02-http-netcat.html">← HTTP avec <code>nc</code></a>
+    <a href="02-modeles-encapsulation.html">Modèles et encapsulation →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pare-feu (firewall) et NAT / NAPT</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Couche réseau IP</div>
+    <div><a href="04-lab-adressage-arp-routage.html">← TP adressage &amp; ARP</a><span class="sep">|</span><a href="06-lab-nat.html">TP NAT →</a></div>
+  </nav>
+
+  <h1>Pare-feu (<em>firewall</em>) et NAT / NAPT</h1>
+
+  <h2>1. Rôle du pare-feu</h2>
+  <p>
+    Tout programme en écoute sur un port TCP/UDP expose une surface d'attaque potentielle (faille logicielle, débordement de tampon mémoire, mauvaise configuration).
+    Un <strong>pare-feu</strong> filtre les paquets ou connexions selon des règles de sécurité (adresses IP, ports, protocole, état de la connexion).
+  </p>
+
+  <figure>
+    <img src="../assets/img/firewall-nat.svg" alt="Architecture pare-feu, NAT et DMZ">
+    <figcaption>Filtrage en bordure de réseau : postes internes protégés, serveurs exposés isolés en zone démilitarisée (DMZ).</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Filtrage à état (<em>stateful</em>)</strong> : autorise les connexions <em>sortantes</em> initiées par le LAN et leurs paquets de retour, tout en bloquant par défaut les connexions <em>entrantes</em> non sollicitées.</li>
+    <li><strong>Zone démilitarisée (DMZ)</strong> : isole les serveurs devant rester accessibles depuis Internet (web, mail, DNS) du réseau interne sensible.</li>
+    <li><strong>Proxy (mandataire)</strong> : relaie les requêtes des clients au niveau applicatif (contrôle d'accès, filtrage TLS/URL, cache).</li>
+    <li>Les pare-feu existent à la fois sur les équipements réseau (box, routeurs) et directement sur les postes (<code>nftables</code>, <code>ufw</code>, pare-feu Windows/macOS).</li>
+  </ul>
+
+  <h2>2. Network Address Translation (NAT / NAPT, <a href="https://www.rfc-editor.org/info/rfc3022">RFC 3022</a>)</h2>
+  <p>
+    Le <strong>NAT</strong> (plus précisément <strong>NAPT</strong>, ou <em>masquerading</em>) permet à tout un réseau local utilisant des adresses privées (RFC 1918 : <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>) de partager une unique adresse IPv4 publique.
+    Pour chaque flux sortant, le routeur NAT :
+  </p>
+  <ol>
+    <li>remplace l'adresse IP source privée (et éventuellement le port source en cas de collision) par sa propre adresse IP publique ;</li>
+    <li>enregistre cette correspondance dans une <strong>table de translation NAT</strong> (et recalcule les checksums IP et TCP/UDP) ;</li>
+    <li>à la réception de la réponse, effectue la traduction inverse et transmet le paquet à l'hôte interne concerné.</li>
+  </ol>
+
+  <h3>Exemple de table NAT</h3>
+  <p>
+    Deux hôtes privés <code>@A</code> et <code>@B</code> ouvrent des connexions depuis leur port local <code>3000</code> vers le port <code>80</code> de <code>@C</code> et <code>@D</code>.
+    Lorsque <code>@B</code> ouvre à son tour une connexion vers <code>&lt;@C, 80&gt;</code>, le routeur NAT réalloue un port externe distinct (<code>3001</code>) pour lever l'ambiguïté :
+  </p>
+  <table>
+    <thead>
+      <tr><th>Hôte distant</th><th>Port distant</th><th>Port source externe (<code>@NAT</code>)</th><th>Hôte interne</th><th>Port interne</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>@C</code></td><td>80</td><td><code>3000</code></td><td><code>@A</code></td><td>3000</td></tr>
+      <tr><td><code>@D</code></td><td>80</td><td><code>3000</code></td><td><code>@B</code></td><td>3000</td></tr>
+      <tr><td><code>@C</code></td><td>80</td><td><code>3001</code></td><td><code>@B</code></td><td>3000</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Le NAT a fortement prolongé la vie d'IPv4, mais il <strong>casse le principe de bout en bout d'Internet</strong> (complexité pour la VoIP, le pair-à-pair, les jeux en ligne ou l'hébergement domestique — voir <a href="https://www.rfc-editor.org/info/rfc6314">RFC 6314</a>).
+    Pour ICMP (sans numéro de port), le routeur traduit généralement le champ <em>Identifier</em> (<a href="https://www.rfc-editor.org/info/rfc7857">RFC 7857</a>), bien que certains pare-feux filtrent ICMP par politique de sécurité.
+    Le NAT n'est en outre <strong>pas</strong> un substitut à un vrai pare-feu.
+  </p>
+
+  <footer class="page-nav">
+    <a href="04-lab-adressage-arp-routage.html">← TP adressage &amp; ARP</a>
+    <a href="06-lab-nat.html">TP NAT →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pourquoi des paquets ? Délais et files d'attente</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Paquets &amp; en-têtes</div>
+    <div><a href="../04-modeles/03-lab-mode-et-capture.html">← TP mode &amp; capture</a><span class="sep">|</span><a href="02-entetes.html">En-têtes →</a></div>
+  </nav>
+
+  <h1>Pourquoi des paquets ? Délais et files d'attente</h1>
+
+  <h2>1. Commutation par paquets et datagrammes</h2>
+  <p>
+    Un <strong>paquet</strong> est une petite unité de données préfixée par un en-tête de livraison (l'adresse de destination en mode datagramme, ou un identifiant de circuit en commutation de circuits virtuels).
+    Un bref rappel historique : la <strong>commutation par paquets</strong> a été conçue indépendamment par <a href="https://en.wikipedia.org/wiki/Paul_Baran">Paul Baran</a> (RAND) et Donald Davies (NPL) dans les années 1960, tandis que le concept de <strong>datagramme</strong> (mode sans connexion) a été inventé par l'ingénieur français <a href="https://fr.wikipedia.org/wiki/Louis_Pouzin">Louis Pouzin</a> (réseau CYCLADES, début des années 1970).
+  </p>
+
+  <p>
+    Découper les flux en paquets de taille bornée permet le <strong>multiplexage statistique</strong> : de nombreuses communications partagent les mêmes liens sans qu'un gros transfert (ex. un fichier de plusieurs Go) ne monopolise un câble.
+    En cas d'erreur de transmission, seul le paquet corrompu doit être retransmis.
+  </p>
+
+  <h2>2. <em>Store-and-forward</em> et les 4 composantes du délai</h2>
+  <p>
+    Un routeur fonctionne généralement en mode <strong><em>store-and-forward</em></strong> : il reçoit intégralement le paquet avant d'examiner son en-tête et de le retransmettre (contrairement à certains commutateurs très basse latence en mode <em>cut-through</em>).
+    Le délai total de bout en bout est la somme de quatre composantes sur chaque saut traversé :
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Délai</th><th>Cause / formule</th><th>Exemple chiffré</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Transmission</strong></td>
+        <td>Temps d'émission de tous les bits sur le lien : <code>L / R</code></td>
+        <td>1 000 octets (8 000 bits) à 160 kbit/s (20 o/ms) = <strong>50 ms</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Propagation</strong></td>
+        <td>Temps de parcours du signal : <code>d / v</code> (≈ 2/3 de <em>c</em> dans la fibre, soit <strong>200 km/ms</strong> = 200 000 m/ms)</td>
+        <td>Liaison transatlantique de 5 000 km : 5 000 / 200 = <strong>25 ms</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Traitement</strong></td>
+        <td>Lecture de l'en-tête, vérification du checksum, recherche dans la table de routage</td>
+        <td>De l'ordre de la microseconde à quelques dizaines de µs sur un routeur moderne</td>
+      </tr>
+      <tr>
+        <td><strong>File d'attente</strong></td>
+        <td>Attente dans le buffer de sortie lorsque le débit d'arrivée dépasse temporairement la capacité</td>
+        <td>Très variable : &lt; 1 ms hors congestion, jusqu'à &gt; 1 s en cas de <strong>bufferbloat</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Pour en savoir plus sur la latence due aux buffers surdimensionnés : <a href="http://queue.acm.org/detail.cfm?id=2071893">Bufferbloat: Dark Buffers in the Internet</a> (ACM Queue).
+    Ce phénomène se combat par des algorithmes de gestion active de file d'attente (<strong>AQM</strong> : CoDel, FQ-CoDel, PIE).
+    La vidéo ci-dessous (projet RITE) illustre concrètement ces enjeux de délai :
+  </p>
+
+  <div class="video-wrap">
+    <iframe src="https://www.youtube.com/embed/F1a-eMF9xdY" title="RITE Project - Network Delay" allowfullscreen></iframe>
+  </div>
+
+  <p>
+    Animations interactives complémentaires :
+    <a href="http://www.ccs-labs.org/teaching/rn/animations/propagation/">Délai de transmission vs propagation</a> ·
+    <a href="http://www.ccs-labs.org/teaching/rn/animations/queue/">File d'attente et pertes</a>.
+  </p>
+
+  <footer class="page-nav">
+    <a href="../04-modeles/03-lab-mode-et-capture.html">← TP mode &amp; capture</a>
+    <a href="02-entetes.html">En-têtes →</a>
+  </footer>
+</body>
+</html>

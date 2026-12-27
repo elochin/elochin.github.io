@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environnement de TP : Linux network namespaces</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div><a href="../index.html">Sommaire</a><span class="sep">/</span>Introduction</div>
+    <div><a href="01-presentation.html">← Définitions</a><span class="sep">|</span><a href="03-running-example.html">Exemple compagnon →</a></div>
+  </nav>
+
+  <h1>Environnement de TP : Linux <code>ip netns</code></h1>
+
+  <p>
+    Les anciennes versions de ce cours utilisaient l'émulateur graphique CORE dans une machine virtuelle VirtualBox.
+    Sous Linux, tous les TP de ce cours sont réalisables directement, sans VM ni interface graphique, grâce aux <strong>espaces de noms réseau</strong> (<em>network namespaces</em>) du noyau Linux via <code>ip netns</code>.
+  </p>
+
+  <h2>Principe et correspondance avec CORE</h2>
+  <p>
+    Un <em>network namespace</em> est une pile réseau complète et isolée (interfaces, tables de routage, cache ARP/NDP, règles pare-feu/NAT, sockets).
+    On relie les namespaces par des câbles virtuels (paires <code>veth</code>) et des commutateurs virtuels (<em>bridges</em> Linux).
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Élément réseau</th><th>Émulateur CORE (ancien)</th><th>Linux <code>ip netns</code> (actuel)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Hôte / client / serveur</td><td>Nœud PC / Host (LXC)</td><td><code>ip netns add h1</code></td></tr>
+      <tr><td>Routeur</td><td>Nœud Router (+ RIP)</td><td><code>ip netns add r1</code> + <code>net.ipv4.ip_forward=1</code> (+ routes statiques ou FRR)</td></tr>
+      <tr><td>Câble réseau</td><td>Lien graphique</td><td><code>ip link add a type veth peer name b</code></td></tr>
+      <tr><td>Switch L2</td><td>Icône Switch</td><td><code>ip link add br-sw type bridge</code> (<code>ageing_time 30000</code> = 300 s)</td></tr>
+      <tr><td>Hub</td><td>Icône Hub</td><td><code>ip link add br-hub type bridge ageing_time 0</code> (diffusion totale)</td></tr>
+      <tr><td>Débit / délai / file</td><td>Propriétés du lien</td><td><code>tc qdisc add dev ... root netem rate ... delay ... limit ...</code></td></tr>
+      <tr><td>Ouvrir un shell</td><td>Double-clic sur le nœud</td><td><code>sudo ip netns exec h1 bash</code></td></tr>
+      <tr><td>Capture de trafic</td><td>Clic droit → Wireshark / tcpdump</td><td><code>sudo ip netns exec r1 tcpdump -ni ...</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout lab">
+    <strong class="label">Prérequis Linux (un seul paquet habituellement déjà présent)</strong>
+    Outils requis : <code>iproute2</code> (<code>ip</code>, <code>tc</code>, <code>bridge</code>), <code>tcpdump</code> (ou <code>tshark</code>), <code>iperf3</code>, <code>traceroute</code>, <code>nftables</code> (ou <code>iptables</code>).
+    Tous les scripts fournis se lancent avec <code>sudo</code> et nettoient automatiquement leurs anciens namespaces avant création.
+    Pour tout supprimer en fin de séance :
+    <pre><code>sudo bash assets/scripts/cleanup_netns.sh</code></pre>
+  </div>
+
+  <h2>Pourquoi préférer <code>ip netns</code> ?</h2>
+  <ul>
+    <li><strong>Léger et instantané</strong> : aucune image OVA de plusieurs Go, démarrage d'une topologie en moins d'une seconde.</li>
+    <li><strong>Standard et durable</strong> : fonctionne sur tout Linux récent (machine locale, WSL2 avec noyau compatible, VM pédagogique légère, CI).</li>
+    <li><strong>Reproductible</strong> : la topologie est un script versionnable de 40 lignes, pas un fichier XML/IMN lié à une version précise de CORE.</li>
+    <li><strong>Limite à connaître</strong> : <code>ip netns</code> est exclusivement Linux (sur macOS ou Windows sans WSL2, il faut passer par une VM Linux légère ou un conteneur privilégié). Pour les TP nécessitant un protocole de routage dynamique (RIP/OSPF), on peut installer FRR (<em>FRRouting</em>) dans les namespaces ou utiliser des routes statiques comme dans les scripts fournis.</li>
+  </ul>
+
+  <h2>Prise en main rapide</h2>
+  <pre><code># 1. Créer la topologie exemple (h1 -- r1 -- r2 -- h2)
+sudo bash assets/scripts/setup_running_example.sh
+
+# 2. Lister les namespaces actifs
+ip netns list
+
+# 3. Exécuter une commande dans h1
+sudo ip netns exec h1 ip -br addr
+sudo ip netns exec h1 ping -c 3 10.0.2.10
+
+# 4. Ouvrir un terminal interactif dans r1 (exit pour revenir)
+sudo ip netns exec r1 bash
+
+# 5. Nettoyer la topologie
+sudo bash assets/scripts/cleanup_netns.sh</code></pre>
+
+  <footer class="page-nav">
+    <a href="01-presentation.html">← Définitions</a>
+    <a href="03-running-example.html">Exemple compagnon →</a>
+  </footer>
+</body>
+</html>

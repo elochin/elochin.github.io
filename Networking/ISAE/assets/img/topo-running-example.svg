@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" width="820" height="220" role="img">
+<rect width="100%" height="100%" fill="#ffffff" rx="6"/>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+    .title { font-size: 15px; font-weight: 700; fill: #005582; }
+    .label { font-size: 12px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #0f172a; }
+    .mono-blue { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 10.5px; fill: #005582; font-weight: 600; }
+    .white { fill: #ffffff; font-weight: 600; font-size: 12px; }
+    .link { stroke: #334155; stroke-width: 2.2; fill: none; }
+    .link-dash { stroke: #0077b6; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+
+  <text x="410" y="24" text-anchor="middle" class="title">Topologie simplifiée de TP (Linux namespaces : setup_running_example.sh)</text>
+  <line x1="115" y1="110" x2="310" y2="110" class="link"/>
+  <line x1="310" y1="110" x2="510" y2="110" class="link"/>
+  <line x1="510" y1="110" x2="705" y2="110" class="link"/>
+
+  <!-- Link specs -->
+  <rect x="160" y="64" width="108" height="32" rx="4" fill="#fff8e6" stroke="#d97706"/>
+  <text x="214" y="78" text-anchor="middle" class="mono">10 Mbit/s · 20 ms</text>
+  <text x="214" y="91" text-anchor="middle" class="sub" font-size="10">10.0.0.0/24</text>
+
+  <rect x="356" y="64" width="108" height="32" rx="4" fill="#e6f4fa" stroke="#0077b6"/>
+  <text x="410" y="78" text-anchor="middle" class="mono">100 Mbit/s · 5 ms</text>
+  <text x="410" y="91" text-anchor="middle" class="sub" font-size="10">10.0.1.0/24</text>
+
+  <rect x="554" y="64" width="108" height="32" rx="4" fill="#ecfdf5" stroke="#059669"/>
+  <text x="608" y="78" text-anchor="middle" class="mono">100 Mbit/s · 1 ms</text>
+  <text x="608" y="91" text-anchor="middle" class="sub" font-size="10">10.0.2.0/24</text>
+
+  
+    <g transform="translate(95,110)">
+      <rect x="-20" y="-18" width="40" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+      <rect x="-16" y="-14" width="32" height="18" rx="1" fill="#0077b6"/>
+      <path d="M-26,10 L26,10 L22,16 L-22,16 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <text x="0" y="32" text-anchor="middle" class="label">h1 (client)</text>
+    </g>
+  
+    <g transform="translate(310,110)">
+      <ellipse cx="0" cy="8" rx="28" ry="12" fill="#005582"/>
+      <rect x="-28" y="-8" width="56" height="16" fill="#0077b6"/>
+      <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#0096c7" stroke="#005582" stroke-width="1"/>
+      <path d="M-12,-10 L-4,-10 L-4,-13 L1,-8 L-4,-3 L-4,-6 L-12,-6 Z" fill="#fff" transform="rotate(-15)"/>
+      <path d="M12,-6 L4,-6 L4,-3 L-1,-8 L4,-13 L4,-10 L12,-10 Z" fill="#fff" transform="rotate(-15)"/>
+      <text x="0" y="34" text-anchor="middle" class="label">r1</text>
+    </g>
+  
+    <g transform="translate(510,110)">
+      <ellipse cx="0" cy="8" rx="28" ry="12" fill="#005582"/>
+      <rect x="-28" y="-8" width="56" height="16" fill="#0077b6"/>
+      <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#0096c7" stroke="#005582" stroke-width="1"/>
+      <path d="M-12,-10 L-4,-10 L-4,-13 L1,-8 L-4,-3 L-4,-6 L-12,-6 Z" fill="#fff" transform="rotate(-15)"/>
+      <path d="M12,-6 L4,-6 L4,-3 L-1,-8 L4,-13 L4,-10 L12,-10 Z" fill="#fff" transform="rotate(-15)"/>
+      <text x="0" y="34" text-anchor="middle" class="label">r2</text>
+    </g>
+  
+        <g transform="translate(725,110)">
+          <rect x="-18" y="-24" width="36" height="44" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="-13" y="-17" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="-7" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <rect x="-13" y="3" width="26" height="6" rx="1" fill="#94a3b8"/>
+          <circle cx="9" cy="14" r="2.2" fill="#22c55e"/>
+          <text x="0" y="36" text-anchor="middle" class="label">h2 (serveur)</text>
+        </g>
+
+  <!-- IP labels -->
+  <text x="132" y="130" text-anchor="start" class="mono-blue">10.0.0.10</text>
+  <text x="275" y="130" text-anchor="end" class="mono-blue">10.0.0.1</text>
+  <text x="342" y="130" text-anchor="start" class="mono-blue">10.0.1.1</text>
+  <text x="478" y="130" text-anchor="end" class="mono-blue">10.0.1.2</text>
+  <text x="542" y="130" text-anchor="start" class="mono-blue">10.0.2.1</text>
+  <text x="688" y="130" text-anchor="end" class="mono-blue">10.0.2.10</text>
+
+  <text x="410" y="185" text-anchor="middle" class="sub">Adresses IPv6 parallèles : 2001:db8:0::/64 · 2001:db8:1::/64 · 2001:db8:2::/64 (préfixe de documentation RFC 3849)</text>
+  <text x="410" y="203" text-anchor="middle" class="sub">Chaque nœud correspond à un namespace Linux isolé (ip netns) relié par des paires veth</text>
+
+</svg>
