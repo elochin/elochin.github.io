@@ -1,8 +1,8 @@
-Avant de commencer le TP et de façon similaire au TP OSPF, nous allons apprendre à configurer BGP sur une topologie très simple comme celle qui vous a été présentée en cours. Cette topologie est disponible [ici](https://e-campus.enac.fr/moodle/mod/resource/view.php?id=133597). Pour la lancer, dans un terminal taper `gonetem-console open bgp_topo_simple.gnet`.
+Avant de commencer le TP et de façon similaire au TP OSPF, nous allons apprendre à configurer BGP sur une topologie très simple comme celle qui vous a été présentée en cours. Cette topologie est disponible [ici](gnet/bgp_topo_simple_v2.gnet). Pour la lancer, dans un terminal tapez `gonetem-console open bgp_topo_simple_v2.gnet`.
 
 La configuration IP ayant déjà été effectuée, vous pouvez vous concentrer sur la configuration du routage uniquement. Le schéma de cette topologie vous est présenté ci-dessous :
 
-| ![Topologie du réseau.](https://e-campus.enac.fr/moodle/pluginfile.php/209078/mod_resource/content/1/topoBGPsimple_v2.png) |
+| ![Topologie du réseau.](figs/topoBGPsimple_v2.png) |
 | :----------------------------------------: |
 |       *Fig. 1 Topologie du réseau.*        |
 
@@ -77,8 +77,6 @@ et pour R2 :
 R2(config)# router bgp 200
 R2(config-router)# network 200.0.0.0/16
 ```
-> *Remarque :* bien que le schéma indique `/24` pour les réseaux de PC1 et PC2, les interfaces de R1 (`100.0.0.254/8`) et R4 (`150.0.0.254/8`) sont configurées en `/8` dans la topologie, et la directive `no bgp network import-check` permet dans tous les cas d'annoncer les préfixes `100.0.0.0/8` et `150.0.0.0/8`.
-
 Le réseau 54.32.10.0/24 étant en dehors de chaque AS, celui-ci ne sera pas annoncé. 
 
 Depuis R1 : 

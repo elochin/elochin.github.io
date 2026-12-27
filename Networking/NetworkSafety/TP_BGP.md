@@ -17,7 +17,7 @@ Ce TP a pour but d'illustrer le fonctionnement de BGP dans un cas simple mais n�
 
 La Topologie de travail est la suivante :
 
- ![Topologie du réseau.](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TOPO%206-1bis.png) 
+ ![Topologie du réseau.](gnet/postesBGP/TOPO%206-1bis.png) 
 
 | *Fig. 1 Topologie du réseau.* |
 
@@ -31,22 +31,22 @@ Les AS sont délimités par les pointillés. La prise "LAN de la salle" représe
 
 Des fichiers gonetem préconfigurés avec l'adressage IP sont disponibles. Afin de synchroniser tout le monde et éviter d'avoir plusieurs adressages qui se chevauchent, téléchargez le fichier correspondant au numéro de votre PC : 
 
-* [PC12](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE12.gnet)
-* [PC14](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE14.gnet)
-* [PC16](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE16.gnet)
-* [PC18](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE18.gnet)
-* [PC22](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE22.gnet)
-* [PC24](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE24.gnet)
-* [PC26](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE26.gnet)
-* [PC28](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE28.gnet)
-* [PC32](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE32.gnet)
-* [PC34](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE34.gnet)
-* [PC36](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE36.gnet)
-* [PC38](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE38.gnet)
-* [PC42](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE42.gnet)
-* [PC44](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE44.gnet)
-* [PC52](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE52.gnet)
-* [PC62](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TP_BGP_POSTE62.gnet)
+* [PC12](gnet/postesBGP/TP_BGP_POSTE12.gnet)
+* [PC14](gnet/postesBGP/TP_BGP_POSTE14.gnet)
+* [PC16](gnet/postesBGP/TP_BGP_POSTE16.gnet)
+* [PC18](gnet/postesBGP/TP_BGP_POSTE18.gnet)
+* [PC22](gnet/postesBGP/TP_BGP_POSTE22.gnet)
+* [PC24](gnet/postesBGP/TP_BGP_POSTE24.gnet)
+* [PC26](gnet/postesBGP/TP_BGP_POSTE26.gnet)
+* [PC28](gnet/postesBGP/TP_BGP_POSTE28.gnet)
+* [PC32](gnet/postesBGP/TP_BGP_POSTE32.gnet)
+* [PC34](gnet/postesBGP/TP_BGP_POSTE34.gnet)
+* [PC36](gnet/postesBGP/TP_BGP_POSTE36.gnet)
+* [PC38](gnet/postesBGP/TP_BGP_POSTE38.gnet)
+* [PC42](gnet/postesBGP/TP_BGP_POSTE42.gnet)
+* [PC44](gnet/postesBGP/TP_BGP_POSTE44.gnet)
+* [PC52](gnet/postesBGP/TP_BGP_POSTE52.gnet)
+* [PC62](gnet/postesBGP/TP_BGP_POSTE62.gnet)
 
 Le plan d'adressage suit la logique suivante :
 
@@ -119,7 +119,7 @@ no bgp network import-check
 ```
 N'hésitez pas à relancer le démon BGP après chaque changement de config par `clear bgp *` ou `do clear bgp *` en mode config.
 
- ![Topologie du réseau2.](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TOPO%206-2.png)
+ ![Topologie du réseau2.](gnet/postesBGP/TOPO%206-2.png)
 
 
 Configurez vos routeurs BGP en déclarant leurs voisins BGP (surlignage jaune sur le schéma) et les réseaux qu'ils souhaitent partager (pour simplifier :  le /16 pour l’AS de transit et le /24 pour l’AS souche). Chaque routeur du réseau de transit sera voisin d’un ou plusieurs autres routeurs BGP en respectant le schéma de la TOPOLOGIE.
@@ -171,7 +171,7 @@ Renseignez maintenant la table de routage de R1:
 
 ### 3.5 Optimisation du routage: BGP Backdoor Routes
 
- ![Topologie du réseau2.](/home/elochin/elochin.github.io/Networking/NetworkSafety/e-campus/TOPO%206-3.png) 
+ ![Topologie du réseau2.](gnet/postesBGP/TOPO%206-3.png) 
 
 Configurez OSPF sur les routeurs R5 et R6 de manière à partager leur LAN respectif le long de l'adjacence en violet (voir schéma de la topo).
 
