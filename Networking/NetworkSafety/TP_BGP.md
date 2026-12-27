@@ -17,7 +17,7 @@ Ce TP a pour but d'illustrer le fonctionnement de BGP dans un cas simple mais n�
 
 La Topologie de travail est la suivante :
 
- ![Topologie du réseau.](figs/TOPO%206-1bis.png) 
+ ![Topologie du réseau.](figs/TOPO_6-1bis.png) 
 
 | *Fig. 1 Topologie du réseau.* |
 
@@ -119,7 +119,7 @@ no bgp network import-check
 ```
 N'hésitez pas à relancer le démon BGP après chaque changement de config par `clear bgp *` ou `do clear bgp *` en mode config.
 
- ![Topologie du réseau2.](figs/TOPO%206-2.png)
+ ![Topologie du réseau2.](figs/TOPO_6-2.png)
 
 
 Configurez vos routeurs BGP en déclarant leurs voisins BGP (surlignage jaune sur le schéma) et les réseaux qu'ils souhaitent partager (pour simplifier :  le /16 pour l’AS de transit et le /24 pour l’AS souche). Chaque routeur du réseau de transit sera voisin d’un ou plusieurs autres routeurs BGP en respectant le schéma de la TOPOLOGIE.
@@ -171,7 +171,7 @@ Renseignez maintenant la table de routage de R1:
 
 ### 3.5 Optimisation du routage: BGP Backdoor Routes
 
- ![Topologie du réseau2.](figs/TOPO%206-3.png) 
+ ![Topologie du réseau2.](figs/TOPO_6-3.png) 
 
 Configurez OSPF sur les routeurs R5 et R6 de manière à partager leur LAN respectif le long de l'adjacence en violet (voir schéma de la topo).
 
